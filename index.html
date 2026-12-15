@@ -86,111 +86,204 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
 
-    <!-- Warning Banner (Tab Switch / Anti-Idle) -->
-    <div id="tabWarning" class="hidden bg-[#FDF8E7] border-2 border-[#091338] text-[#091338] p-4 rounded-xl shadow-sm flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-full bg-[#D8BF6B] border-2 border-[#091338] flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5 text-[#091338]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <!-- ===================================================================== -->
+    <!-- 📚 หน้าแนะนำบทเรียนและรายการวิดีโอเรียงตามลำดับ (Course Lobby - CMU Style) -->
+    <!-- ===================================================================== -->
+    <section id="courseLobby" class="space-y-5">
+      <!-- Course Intro Banner -->
+      <div class="utmb-topo-dark text-white rounded-2xl p-6 shadow-lg border-2 border-[#091338] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-display bg-[#D8BF6B] text-[#091338] text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full">
+            COURSE OVERVIEW • UTMB CHIANG MAI
+          </span>
+          <span id="courseOverallBadge" class="font-display text-xs font-semibold text-[#D8BF6B]">
+            ความคืบหน้า: 0 / 0 บท
+          </span>
         </div>
+
+        <div class="space-y-2">
+          <h2 id="courseTitleDisplay" class="text-xl md:text-2xl font-bold tracking-tight"></h2>
+          <p id="courseIntroDisplay" class="text-xs md:text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Course Rules Pills -->
+        <div class="flex flex-wrap gap-2 pt-1">
+          <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-xs px-3 py-1 rounded-full">
+            <svg class="w-3.5 h-3.5 text-[#D8BF6B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            เรียนเรียงตามลำดับบทเรียน
+          </span>
+          <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-xs px-3 py-1 rounded-full">
+            <svg class="w-3.5 h-3.5 text-[#D8BF6B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            ห้ามกรอวิดีโอไปข้างหน้า (1.0x)
+          </span>
+          <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-xs px-3 py-1 rounded-full">
+            <svg class="w-3.5 h-3.5 text-[#D8BF6B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            ตอบคำถามระหว่างคลิปให้ครบ
+          </span>
+        </div>
+
+        <!-- Overall Course Progress Bar -->
+        <div class="space-y-1 pt-1">
+          <div class="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
+            <div id="courseOverallBar" class="h-full bg-[#D8BF6B] rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ordered Lesson List -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-[#091338] flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#091338]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            โครงสร้างบทเรียน (เลือกดูทีละบทตามลำดับ)
+          </h3>
+        </div>
+        <div id="lessonList" class="space-y-3"></div>
+      </div>
+
+      <!-- Completion & Submit Section -->
+      <div id="completionCard" class="bg-white rounded-2xl shadow-md border-2 border-[#091338]/15 p-6 flex flex-col md:flex-row items-center justify-between gap-4">
         <div>
-          <p class="font-bold text-sm">วิดีโอหยุดชั่วคราว</p>
-          <p class="text-xs text-slate-600 mt-0.5">ระบบตรวจพบว่าคุณสลับแท็บหรือออกจากหน้าจอ กรุณากดปุ่มเล่นเพื่อรับชมต่อ</p>
+          <h3 class="font-bold text-[#091338]">สถานะการอบรมทั้งหมด</h3>
+          <p id="completionDesc" class="text-sm text-slate-500 mt-0.5">
+            กรุณารับชมวิดีโอให้ครบทุกบทเรียน 100% และตอบคำถามทุกข้อเพื่อปลดล็อกปุ่มบันทึกผล
+          </p>
+        </div>
+        <button id="completeBtn" disabled onclick="handleFinalSubmit()" class="w-full md:w-auto px-6 py-2.5 rounded-xl font-semibold text-sm transition bg-slate-200 text-slate-400 cursor-not-allowed">
+          บันทึกผลการอบรม
+        </button>
+      </div>
+
+      <!-- Success Summary Card (Hidden initially) -->
+      <div id="successCard" class="hidden utmb-topo-dark text-white border-2 border-[#D8BF6B] rounded-2xl p-6 text-center space-y-2.5 shadow-lg">
+        <div class="w-12 h-12 rounded-full bg-[#D8BF6B] text-[#091338] mx-auto flex items-center justify-center">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 class="text-lg font-bold text-[#D8BF6B]">บันทึกผลการอบรมเรียบร้อยแล้ว!</h3>
+        <p id="summaryDetail" class="text-sm text-slate-200"></p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 🎬 หน้าเล่นวิดีโอบทเรียน (Player View) -->
+    <!-- ===================================================================== -->
+    <section id="playerView" class="hidden space-y-4">
+      <!-- Top Bar: Back to Lobby + Current Lesson Title -->
+      <div class="bg-white rounded-xl border-2 border-[#091338]/15 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <button onclick="backToLobby()" class="bg-slate-100 hover:bg-slate-200 text-[#091338] text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          กลับหน้ารวมบทเรียน
+        </button>
+        <div class="text-right">
+          <span id="currentLessonBadge" class="font-display text-[11px] font-bold uppercase tracking-wider text-[#E86335]"></span>
+          <h3 id="currentLessonTitle" class="text-sm md:text-base font-bold text-[#091338]"></h3>
         </div>
       </div>
-      <button onclick="dismissTabWarning()" class="utmb-btn-gold text-xs px-3.5 py-1.5 rounded-lg font-bold shrink-0">
-        รับทราบและดูต่อ
-      </button>
-    </div>
 
-    <!-- Video Card -->
-    <div class="bg-white rounded-2xl shadow-lg overflow-hidden border-2 border-[#091338]/15">
-      <div class="relative bg-[#091338] aspect-video group">
-        <video id="trainingVideo" class="w-full h-full object-contain" playsinline disablePictureInPicture controlsList="nodownload noplaybackrate">
-          <!-- ลิงก์วิดีโอจะถูกใส่จาก JS ด้านล่าง -->
-          เบราว์เซอร์ของคุณไม่รองรับการเล่นวิดีโอ HTML5
-        </video>
+      <!-- Warning Banner (Tab Switch / Anti-Idle) -->
+      <div id="tabWarning" class="hidden bg-[#FDF8E7] border-2 border-[#091338] text-[#091338] p-4 rounded-xl shadow-sm flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-[#D8BF6B] border-2 border-[#091338] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-[#091338]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div>
+            <p class="font-bold text-sm">วิดีโอหยุดชั่วคราว</p>
+            <p class="text-xs text-slate-600 mt-0.5">ระบบตรวจพบว่าคุณสลับแท็บหรือออกจากหน้าจอ กรุณากดปุ่มเล่นเพื่อรับชมต่อ</p>
+          </div>
+        </div>
+        <button onclick="dismissTabWarning()" class="utmb-btn-gold text-xs px-3.5 py-1.5 rounded-lg font-bold shrink-0">
+          รับทราบและดูต่อ
+        </button>
+      </div>
 
-        <!-- Toast Alert (ป้องกันการกรอ) -->
-        <div id="skipToast" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-[#E86335] text-white text-xs md:text-sm font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-          ไม่สามารถกรอวิดีโอไปข้างหน้าได้
+      <!-- Lesson Complete Banner (When current video finishes & quizzes passed) -->
+      <div id="lessonCompleteBanner" class="hidden bg-emerald-50 border-2 border-emerald-600 text-emerald-900 p-4 rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div>
+            <p class="font-bold text-sm">ผ่านบทเรียนนี้เรียบร้อยแล้ว!</p>
+            <p class="text-xs text-emerald-700">คุณรับชมครบ 100% และตอบคำถามครบทุกข้อในบทนี้แล้ว</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="backToLobby()" class="bg-white hover:bg-slate-50 text-[#091338] border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-lg transition">
+            กลับหน้ารวมบทเรียน
+          </button>
+          <button id="nextLessonBtn" onclick="goToNextLesson()" class="hidden utmb-btn-gold text-xs font-bold px-4 py-2 rounded-lg">
+            เรียนบทถัดไป →
+          </button>
+        </div>
+      </div>
+
+      <!-- Video Card -->
+      <div class="bg-white rounded-2xl shadow-lg overflow-hidden border-2 border-[#091338]/15">
+        <div class="relative bg-[#091338] aspect-video group">
+          <video id="trainingVideo" class="w-full h-full object-contain" playsinline disablePictureInPicture controlsList="nodownload noplaybackrate">
+            เบราว์เซอร์ของคุณไม่รองรับการเล่นวิดีโอ HTML5
+          </video>
+
+          <!-- Toast Alert (ป้องกันการกรอ) -->
+          <div id="skipToast" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-[#E86335] text-white text-xs md:text-sm font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            ไม่สามารถกรอวิดีโอไปข้างหน้าได้
+          </div>
+
+          <!-- Quiz Checkpoint Overlay Modal -->
+          <div id="quizModal" class="hidden absolute inset-0 bg-[#091338]/90 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-2 border-[#D8BF6B] space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <span class="bg-[#091338] text-[#D8BF6B] text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  คำถามตรวจสอบความเข้าใจ
+                </span>
+                <span id="quizTimeLabel" class="font-display text-xs font-semibold text-slate-500"></span>
+              </div>
+              <h2 id="quizQuestion" class="text-base md:text-lg font-bold text-[#091338] leading-relaxed"></h2>
+              <div id="quizOptions" class="space-y-2.5"></div>
+              <p id="quizFeedback" class="hidden text-sm font-medium p-2.5 rounded-lg"></p>
+              <div class="pt-2 flex justify-end">
+                <button id="submitQuizBtn" onclick="checkQuizAnswer()" class="utmb-btn-gold px-5 py-2 rounded-xl text-sm font-bold">
+                  ส่งคำตอบ
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Quiz Checkpoint Overlay Modal -->
-        <div id="quizModal" class="hidden absolute inset-0 bg-[#091338]/90 backdrop-blur-sm flex items-center justify-center p-4 z-20">
-          <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-2 border-[#D8BF6B] space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span class="bg-[#091338] text-[#D8BF6B] text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                คำถามตรวจสอบความเข้าใจ
-              </span>
-              <span id="quizTimeLabel" class="font-display text-xs font-semibold text-slate-500"></span>
-            </div>
-            <h2 id="quizQuestion" class="text-base md:text-lg font-bold text-[#091338] leading-relaxed"></h2>
-            <div id="quizOptions" class="space-y-2.5"></div>
-            <p id="quizFeedback" class="hidden text-sm font-medium p-2.5 rounded-lg"></p>
-            <div class="pt-2 flex justify-end">
-              <button id="submitQuizBtn" onclick="checkQuizAnswer()" class="utmb-btn-gold px-5 py-2 rounded-xl text-sm font-bold">
-                ส่งคำตอบ
+        <!-- Custom Controls & Progress Bar -->
+        <div class="p-4 bg-white space-y-3">
+          <!-- Custom Timeline with Checkpoint Markers -->
+          <div class="relative w-full h-3 bg-slate-200 rounded-full cursor-pointer select-none" id="progressContainer">
+            <div id="watchedBar" class="absolute top-0 left-0 h-full bg-[#D8BF6B]/45 rounded-full pointer-events-none" style="width: 0%;"></div>
+            <div id="currentBar" class="absolute top-0 left-0 h-full bg-gradient-to-r from-[#091338] to-[#D8BF6B] rounded-full pointer-events-none" style="width: 0%;"></div>
+            <div id="checkpointMarkers" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-2.5">
+              <button id="playPauseBtn" onclick="togglePlay()" class="bg-[#091338] hover:bg-[#13235c] text-white px-4 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-[#D8BF6B]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                เล่น
               </button>
+              <button onclick="rewind10()" class="bg-slate-100 hover:bg-slate-200 text-[#091338] px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                ย้อนหลัง 10 วิ
+              </button>
+              <span class="font-display text-sm text-slate-600 font-semibold">
+                <span id="currentTimeText">00:00</span> / <span id="durationText">00:00</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs text-slate-500">
+              <span>ความเร็ว: <strong class="text-[#091338]">1.0x (ล็อก)</strong></span>
+              <span>คำถามที่ผ่าน: <strong id="checkpointStatus" class="font-display text-[#091338]">0/0</strong></span>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Custom Controls & Progress Bar -->
-      <div class="p-4 bg-white space-y-3">
-        <!-- Custom Timeline with Checkpoint Markers -->
-        <div class="relative w-full h-3 bg-slate-200 rounded-full cursor-pointer select-none" id="progressContainer">
-          <div id="watchedBar" class="absolute top-0 left-0 h-full bg-[#D8BF6B]/45 rounded-full pointer-events-none" style="width: 0%;"></div>
-          <div id="currentBar" class="absolute top-0 left-0 h-full bg-gradient-to-r from-[#091338] to-[#D8BF6B] rounded-full pointer-events-none" style="width: 0%;"></div>
-          <div id="checkpointMarkers" class="absolute inset-0 pointer-events-none"></div>
-        </div>
-
-        <div class="flex items-center justify-between flex-wrap gap-3">
-          <div class="flex items-center gap-2.5">
-            <button id="playPauseBtn" onclick="togglePlay()" class="bg-[#091338] hover:bg-[#13235c] text-white px-4 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-[#D8BF6B]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              เล่น
-            </button>
-            <button onclick="rewind10()" class="bg-slate-100 hover:bg-slate-200 text-[#091338] px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-              ย้อนหลัง 10 วิ
-            </button>
-            <span class="font-display text-sm text-slate-600 font-semibold">
-              <span id="currentTimeText">00:00</span> / <span id="durationText">00:00</span>
-            </span>
-          </div>
-
-          <div class="flex items-center gap-3 text-xs text-slate-500">
-            <span>ความเร็ว: <strong class="text-[#091338]">1.0x (ล็อก)</strong></span>
-            <span>คำถามที่ผ่าน: <strong id="checkpointStatus" class="font-display text-[#091338]">0/0</strong></span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Completion & Submit Section -->
-    <div id="completionCard" class="bg-white rounded-2xl shadow-md border-2 border-[#091338]/15 p-6 flex flex-col md:flex-row items-center justify-between gap-4">
-      <div>
-        <h3 class="font-bold text-[#091338]">สถานะการอบรม</h3>
-        <p id="completionDesc" class="text-sm text-slate-500 mt-0.5">
-          กรุณารับชมวิดีโอให้ครบ 100% และตอบคำถามทุกข้อเพื่อปลดล็อกปุ่มบันทึกผล
-        </p>
-      </div>
-      <button id="completeBtn" disabled onclick="handleFinalSubmit()" class="w-full md:w-auto px-6 py-2.5 rounded-xl font-semibold text-sm transition bg-slate-200 text-slate-400 cursor-not-allowed">
-        บันทึกผลการอบรม
-      </button>
-    </div>
-
-    <!-- Success Summary Card (Hidden initially) -->
-    <div id="successCard" class="hidden utmb-topo-dark text-white border-2 border-[#D8BF6B] rounded-2xl p-6 text-center space-y-2.5 shadow-lg">
-      <div class="w-12 h-12 rounded-full bg-[#D8BF6B] text-[#091338] mx-auto flex items-center justify-center">
-        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      </div>
-      <h3 class="text-lg font-bold text-[#D8BF6B]">บันทึกผลการอบรมเรียบร้อยแล้ว!</h3>
-      <p id="summaryDetail" class="text-sm text-slate-200"></p>
-    </div>
+    </section>
 
   </main>
 
@@ -230,37 +323,81 @@
       <!-- Admin Content Body -->
       <div class="p-5 overflow-y-auto flex-1 space-y-5">
 
-        <!-- Tab 1: Video & System Config -->
-        <div id="adminTabVideo" class="space-y-4">
+        <!-- Tab 1: Course & Lessons Config -->
+        <div id="adminTabVideo" class="space-y-5">
           <div>
             <label class="block text-sm font-semibold text-[#091338] mb-1">Google Apps Script Web App URL (/exec)</label>
             <input id="adminScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#091338]" />
-            <p class="text-xs text-slate-400 mt-1">ใช้สำหรับส่งผลผู้เรียน ซิงก์วิดีโอ/ข้อสอบ และดึงข้อมูล Backup จาก Google Sheets</p>
           </div>
 
+          <!-- Course Intro Config -->
           <div class="border-t pt-4 space-y-3">
-            <label class="block text-sm font-semibold text-[#091338]">ลิงก์วิดีโอจริง (.mp4 URL สำหรับเผยแพร่ออนไลน์)</label>
-            <input id="adminVideoUrl" type="url" placeholder="https://example.com/training.mp4" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#091338]" />
-
-            <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 space-y-2">
-              <label class="block text-xs font-semibold text-[#091338]">หรือเลือกไฟล์วิดีโอจากเครื่อง (.mp4 / .webm) เพื่อทดสอบทันที:</label>
-              <input id="adminVideoFile" type="file" accept="video/*" onchange="handleLocalVideoUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#091338] file:text-[#D8BF6B] hover:file:bg-[#13235c]" />
-              <p class="text-[11px] text-amber-700">
-                * หมายเหตุ: การอัปโหลดไฟล์จากเครื่องจะใช้ทดสอบได้เฉพาะบนเบราว์เซอร์เครื่องนี้เท่านั้น หากส่งลิงก์ให้ผู้อื่นเรียนออนไลน์ ให้นำไฟล์วิดีโอไปฝากโฮสต์/CDN แล้ววางลิงก์ .mp4 ด้านบนครับ
-              </p>
+            <h3 class="text-sm font-bold text-[#091338]">ข้อมูลแนะนำหลักสูตร (แสดงหน้าแรกหลัง Login)</h3>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อหลักสูตร</label>
+              <input id="adminCourseTitle" type="text" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">คำแนะนำบทเรียน</label>
+              <textarea id="adminCourseIntro" rows="2" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm"></textarea>
             </div>
           </div>
 
-          <div class="flex items-center justify-between pt-2">
+          <!-- Lessons Manager -->
+          <div class="border-t pt-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#091338]">จัดการบทเรียนและวิดีโอ (เรียงตามลำดับ)</h3>
+              <button type="button" onclick="addNewLessonInAdmin()" class="bg-[#091338] hover:bg-[#13235c] text-[#D8BF6B] text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                + เพิ่มบทเรียนใหม่
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">เลือกบทเรียนที่จะแก้ไข</label>
+                <select id="adminLessonSelect" onchange="loadSelectedLessonInAdmin()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white"></select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อบทเรียน</label>
+                <input id="adminLessonTitle" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">คำอธิบายสั้นๆ ของบทเรียน</label>
+              <input id="adminLessonDesc" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">ลิงก์วิดีโอจริง (.mp4 URL)</label>
+              <input id="adminVideoUrl" type="url" placeholder="https://example.com/lesson1.mp4" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#091338]" />
+            </div>
+
+            <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3.5 space-y-1.5">
+              <label class="block text-xs font-semibold text-[#091338]">หรือเลือกไฟล์วิดีโอจากเครื่อง (.mp4 / .webm) เพื่อทดสอบบทเรียนนี้:</label>
+              <input id="adminVideoFile" type="file" accept="video/*" onchange="handleLocalVideoUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#091338] file:text-[#D8BF6B] hover:file:bg-[#13235c]" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
             <span id="adminVideoStatus" class="text-xs text-emerald-700 font-medium"></span>
-            <button onclick="saveAdminVideoConfig()" class="utmb-btn-gold text-sm font-bold px-5 py-2 rounded-xl">
-              บันทึกวิดีโอและการตั้งค่า
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="deleteSelectedLessonInAdmin()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+                ลบบทเรียนนี้
+              </button>
+              <button onclick="saveAdminVideoConfig()" class="utmb-btn-gold text-sm font-bold px-5 py-2 rounded-xl">
+                บันทึกหลักสูตรและวิดีโอ
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- Tab 2: Quiz Manager -->
         <div id="adminTabQuiz" class="hidden space-y-5">
+          <div class="bg-[#FDF8E7] border border-[#D8BF6B] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold text-[#091338]">เลือกบทเรียนที่ต้องการจัดการข้อสอบ:</label>
+            <select id="adminQuizLessonSelect" onchange="onAdminQuizLessonChange()" class="px-3 py-1.5 border border-[#091338]/30 rounded-lg text-xs font-semibold bg-white text-[#091338]"></select>
+          </div>
           <!-- Add / Edit Quiz Form -->
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
             <div class="flex items-center justify-between">
@@ -454,31 +591,65 @@
       name: "ผู้ดูแลระบบ (Admin)"
     };
 
-    // [แก้ตรงนี้ 4] กำหนดคำถามแทรกระหว่างคลิป (time คือหน่วยวินาที)
-    let QUIZ_CHECKPOINTS = [
+    // [แก้ตรงนี้ 4] ข้อมูลแนะนำหลักสูตร และรายการบทเรียนเรียงตามลำดับ (ปรับแก้ได้ในหน้า Admin)
+    let COURSE_INFO = {
+      title: "หลักสูตรอบรมบุคลากรและอาสาสมัคร Chiang Mai Thailand by UTMB",
+      intro: "ยินดีต้อนรับสู่ระบบอบรมออนไลน์ กรุณาศึกษาบทเรียนตามลำดับตั้งแต่บทที่ 1 เป็นต้นไป โดยระบบจะไม่อนุญาตให้กรอวิดีโอไปข้างหน้า และมีคำถามตรวจสอบความเข้าใจระหว่างคลิป เมื่อเรียนจบครบทุกบทเรียนแล้วจึงจะสามารถกดบันทึกผลการอบรมได้"
+    };
+
+    let LESSONS = [
       {
         id: 1,
-        time: 4, // เด้งถามตอนวินาทีที่ 4
-        question: "ข้อใดคือจุดประสงค์หลักของการห้ามกรอวิดีโอในการอบรมนี้?",
-        options: [
-          "เพื่อให้แน่ใจว่าผู้เรียนได้ดูเนื้อหาครบถ้วนจริง",
-          "เพื่อให้วิดีโอโหลดเร็วขึ้น",
-          "เพื่อประหยัดพื้นที่ในคอมพิวเตอร์"
-        ],
-        correctIndex: 0 // 0 = ตัวเลือกแรก, 1 = ตัวเลือกที่สอง
+        title: "บทที่ 1: แนะนำภาพรวมและกติกาการอบรมออนไลน์",
+        description: "ทำความเข้าใจเป้าหมายการอบรม มาตรฐานความปลอดภัย และระบบการประเมินผลระหว่างคลิป",
+        videoUrl: VIDEO_URL,
+        quizzes: [
+          {
+            id: 1,
+            time: 4,
+            question: "ข้อใดคือจุดประสงค์หลักของการห้ามกรอวิดีโอในการอบรมนี้?",
+            options: [
+              "เพื่อให้แน่ใจว่าผู้เรียนได้ดูเนื้อหาครบถ้วนจริง",
+              "เพื่อให้วิดีโอโหลดเร็วขึ้น",
+              "เพื่อประหยัดพื้นที่ในคอมพิวเตอร์"
+            ],
+            correctIndex: 0
+          },
+          {
+            id: 2,
+            time: 8,
+            question: "หากผู้เรียนสลับหน้าต่างไปเปิดแท็บอื่น ระบบจะทำอย่างไร?",
+            options: [
+              "เร่งความเร็ววิดีโออัตโนมัติ",
+              "หยุดวิดีโอชั่วคราวอัตโนมัติ",
+              "ปิดหน้าเว็บทันที"
+            ],
+            correctIndex: 1
+          }
+        ]
       },
       {
         id: 2,
-        time: 8, // เด้งถามตอนวินาทีที่ 8
-        question: "หากผู้เรียนสลับหน้าต่างไปเปิดแท็บอื่น ระบบจะทำอย่างไร?",
-        options: [
-          "เร่งความเร็ววิดีโออัตโนมัติ",
-          "หยุดวิดีโอชั่วคราวอัตโนมัติ",
-          "ปิดหน้าเว็บทันที"
-        ],
-        correctIndex: 1
+        title: "บทที่ 2: แนวทางการปฏิบัติงานและการประสานงานในสนาม",
+        description: "ขั้นตอนการปฏิบัติหน้าที่ การดูแลนักวิ่ง และการรายงานสถานการณ์ฉุกเฉิน",
+        videoUrl: VIDEO_URL,
+        quizzes: [
+          {
+            id: 3,
+            time: 5,
+            question: "เมื่อพบนักวิ่งมีอาการผิดปกติในสนาม ควรทำสิ่งใดเป็นอันดับแรก?",
+            options: [
+              "ประเมินอาการเบื้องต้นและแจ้งศูนย์ประสานงานทันที",
+              "ถ่ายรูปลงโซเชียลมีเดียก่อน",
+              "ปล่อยให้นักวิ่งเดินต่อไปเอง"
+            ],
+            correctIndex: 0
+          }
+        ]
       }
     ];
+
+    let QUIZ_CHECKPOINTS = LESSONS[0].quizzes;
 
     // =========================================================================
     // 🚀 ระบบทำงานหลัก (ไม่ต้องแก้ไขก็ได้)
@@ -490,8 +661,12 @@
     const skipToast = document.getElementById("skipToast");
     const playPauseBtn = document.getElementById("playPauseBtn");
     const completeBtn = document.getElementById("completeBtn");
+    const courseLobby = document.getElementById("courseLobby");
+    const playerView = document.getElementById("playerView");
 
     let userInfo = { name: "", id: "" };
+    let currentLessonIndex = 0;
+    let completedLessons = new Set();
     let maxWatchedTime = 0;
     let passedCheckpoints = new Set();
     let activeCheckpoint = null;
@@ -506,16 +681,21 @@
 
     async function initConfigAndVideo() {
       const savedScript = localStorage.getItem("training_script_url");
-      const savedVideo = localStorage.getItem("training_video_url");
-      const savedQuizzes = localStorage.getItem("training_quizzes");
+      const savedCourse = localStorage.getItem("training_course_info");
+      const savedLessons = localStorage.getItem("training_lessons");
 
       if (savedScript) GOOGLE_SCRIPT_URL = savedScript;
-      if (savedVideo) VIDEO_URL = savedVideo;
-      if (savedQuizzes) {
-        try { QUIZ_CHECKPOINTS = JSON.parse(savedQuizzes); } catch (_) {}
+      if (savedCourse) {
+        try { COURSE_INFO = JSON.parse(savedCourse); } catch (_) {}
+      }
+      if (savedLessons) {
+        try {
+          const parsed = JSON.parse(savedLessons);
+          if (Array.isArray(parsed) && parsed.length > 0) LESSONS = parsed;
+        } catch (_) {}
       }
 
-      applyVideoAndQuizzes();
+      renderCourseLobby();
 
       // ดึง config ล่าสุดจาก Google Sheets (ถ้าตั้งค่า URL ไว้แล้ว)
       if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_WEB_APP_URL_HERE") {
@@ -523,26 +703,136 @@
           const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getConfig`);
           const data = await res.json();
           if (data.result === "success") {
-            if (data.videoUrl) {
-              VIDEO_URL = data.videoUrl;
-              localStorage.setItem("training_video_url", VIDEO_URL);
+            if (data.courseInfo) {
+              COURSE_INFO = data.courseInfo;
+              localStorage.setItem("training_course_info", JSON.stringify(COURSE_INFO));
             }
-            if (Array.isArray(data.quizzes) && data.quizzes.length > 0) {
-              QUIZ_CHECKPOINTS = data.quizzes;
-              localStorage.setItem("training_quizzes", JSON.stringify(QUIZ_CHECKPOINTS));
+            if (Array.isArray(data.lessons) && data.lessons.length > 0) {
+              LESSONS = data.lessons;
+              localStorage.setItem("training_lessons", JSON.stringify(LESSONS));
+            } else if (data.videoUrl || (Array.isArray(data.quizzes) && data.quizzes.length > 0)) {
+              if (data.videoUrl) LESSONS[0].videoUrl = data.videoUrl;
+              if (Array.isArray(data.quizzes) && data.quizzes.length > 0) LESSONS[0].quizzes = data.quizzes;
             }
-            applyVideoAndQuizzes();
+            renderCourseLobby();
           }
         } catch (_) {}
       }
     }
 
-    function applyVideoAndQuizzes() {
-      if (!localObjectUrl) {
-        video.src = VIDEO_URL;
+    function loadUserProgress() {
+      if (!userInfo.id) return;
+      try {
+        const saved = JSON.parse(localStorage.getItem(`training_completed_${userInfo.id}`) || "[]");
+        completedLessons = new Set(saved);
+      } catch (_) {
+        completedLessons = new Set();
       }
+    }
+
+    function saveUserProgress() {
+      if (!userInfo.id) return;
+      localStorage.setItem(`training_completed_${userInfo.id}`, JSON.stringify(Array.from(completedLessons)));
+    }
+
+    function renderCourseLobby() {
+      document.getElementById("courseTitleDisplay").textContent = COURSE_INFO.title;
+      document.getElementById("courseIntroDisplay").textContent = COURSE_INFO.intro;
+
+      const total = LESSONS.length;
+      const doneCount = LESSONS.filter(l => completedLessons.has(l.id)).length;
+      const overallPct = total ? Math.round((doneCount / total) * 100) : 0;
+      document.getElementById("courseOverallBadge").textContent = `ความคืบหน้า: ${doneCount} / ${total} บท (${overallPct}%)`;
+      document.getElementById("courseOverallBar").style.width = `${overallPct}%`;
+      document.getElementById("displayProgress").textContent = `${overallPct}%`;
+
+      const listEl = document.getElementById("lessonList");
+      listEl.innerHTML = LESSONS.map((lesson, idx) => {
+        const isDone = completedLessons.has(lesson.id);
+        const prevDone = idx === 0 || completedLessons.has(LESSONS[idx - 1].id);
+        const isUnlocked = isDone || prevDone;
+        const quizCount = (lesson.quizzes || []).length;
+
+        let statusHtml = "";
+        let actionBtnHtml = "";
+        if (isDone) {
+          statusHtml = `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-1 rounded-full">${ICON_SUCCESS} ผ่านแล้ว</span>`;
+          actionBtnHtml = `<button onclick="openLesson(${idx})" class="bg-slate-100 hover:bg-slate-200 text-[#091338] text-xs font-bold px-4 py-2 rounded-xl transition shrink-0">ทบทวนบทเรียน</button>`;
+        } else if (isUnlocked) {
+          statusHtml = `<span class="inline-flex items-center gap-1 bg-[#FDF8E7] text-[#091338] border border-[#D8BF6B] text-[11px] font-bold px-2.5 py-1 rounded-full">พร้อมเรียน</span>`;
+          actionBtnHtml = `<button onclick="openLesson(${idx})" class="utmb-btn-gold text-xs font-bold px-4 py-2 rounded-xl shrink-0 flex items-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> เข้าสู่บทเรียน</button>`;
+        } else {
+          statusHtml = `<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-500 text-[11px] font-semibold px-2.5 py-1 rounded-full"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> ล็อก</span>`;
+          actionBtnHtml = `<button disabled class="bg-slate-100 text-slate-400 text-xs font-medium px-4 py-2 rounded-xl cursor-not-allowed shrink-0">เรียนบทก่อนหน้าก่อน</button>`;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl border-2 ${isUnlocked ? 'border-[#091338]/15 shadow-sm' : 'border-slate-200 opacity-75'} p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-full ${isDone ? 'bg-emerald-600 text-white' : (isUnlocked ? 'bg-[#091338] text-[#D8BF6B]' : 'bg-slate-200 text-slate-500')} font-display font-bold text-sm flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </div>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h4 class="font-bold text-[#091338] text-sm md:text-base">${escapeHtml(lesson.title)}</h4>
+                  ${statusHtml}
+                </div>
+                <p class="text-xs text-slate-500">${escapeHtml(lesson.description || "")}</p>
+                <p class="text-[11px] text-slate-400">คำถามระหว่างคลิป: ${quizCount} ข้อ</p>
+              </div>
+            </div>
+            ${actionBtnHtml}
+          </div>
+        `;
+      }).join("");
+
+      checkCompletionReady();
+    }
+
+    function openLesson(idx) {
+      currentLessonIndex = idx;
+      const lesson = LESSONS[idx];
+      if (!lesson) return;
+
+      QUIZ_CHECKPOINTS = lesson.quizzes || [];
+      maxWatchedTime = 0;
+      passedCheckpoints = new Set();
+      activeCheckpoint = null;
+      isVideoEnded = false;
+
+      document.getElementById("currentLessonBadge").textContent = `LESSON ${idx + 1} OF ${LESSONS.length}`;
+      document.getElementById("currentLessonTitle").textContent = lesson.title;
+      document.getElementById("lessonCompleteBanner").classList.add("hidden");
+      document.getElementById("tabWarning").classList.add("hidden");
+      document.getElementById("currentBar").style.width = "0%";
+      document.getElementById("watchedBar").style.width = "0%";
+      document.getElementById("currentTimeText").textContent = "00:00";
+      document.getElementById("durationText").textContent = "00:00";
+
+      video.src = localObjectUrl && idx === 0 ? localObjectUrl : lesson.videoUrl;
+      video.currentTime = 0;
       updateCheckpointCounter();
       renderCheckpointMarkers();
+
+      courseLobby.classList.add("hidden");
+      playerView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function backToLobby() {
+      if (!video.paused) video.pause();
+      quizModal.classList.add("hidden");
+      playerView.classList.add("hidden");
+      courseLobby.classList.remove("hidden");
+      renderCourseLobby();
+    }
+
+    function goToNextLesson() {
+      if (currentLessonIndex + 1 < LESSONS.length) {
+        openLesson(currentLessonIndex + 1);
+      } else {
+        backToLobby();
+      }
     }
 
     let currentRole = null; // "learner" | "admin"
@@ -597,10 +887,14 @@
     function completeAuthSession(name, id, role) {
       currentRole = role;
       userInfo = { name, id };
+      loadUserProgress();
       document.getElementById("displayUserName").textContent = `${userInfo.name} (${userInfo.id})`;
       document.getElementById("userBadge").classList.remove("hidden");
       document.getElementById("logoutBtn").classList.remove("hidden");
       loginModal.classList.add("hidden");
+      playerView.classList.add("hidden");
+      courseLobby.classList.remove("hidden");
+      renderCourseLobby();
     }
 
     async function handleRegister(e) {
@@ -646,7 +940,6 @@
       btn.disabled = false;
       btn.textContent = "ลงทะเบียนและเริ่มอบรม";
       completeAuthSession(name, id, "learner");
-      video.play().catch(() => {});
     }
 
     async function handleLogin(e) {
@@ -675,7 +968,6 @@
         btn.disabled = false;
         btn.textContent = "เข้าสู่ระบบ";
         completeAuthSession(localMatch.name, localMatch.id, "learner");
-        video.play().catch(() => {});
         return;
       }
 
@@ -694,7 +986,6 @@
             btn.disabled = false;
             btn.textContent = "เข้าสู่ระบบ";
             completeAuthSession(data.user.name, data.user.id, "learner");
-            video.play().catch(() => {});
             return;
           }
         } catch (_) {}
@@ -913,11 +1204,26 @@
     }
 
     function checkCompletionReady() {
-      const allPassed = passedCheckpoints.size === QUIZ_CHECKPOINTS.length;
-      if (isVideoEnded && allPassed) {
+      const lesson = LESSONS[currentLessonIndex];
+      const allLessonQuizzesPassed = passedCheckpoints.size === QUIZ_CHECKPOINTS.length;
+
+      // หากบทเรียนที่กำลังดูอยู่จบครบ 100% + ตอบครบทุกข้อ
+      if (lesson && isVideoEnded && allLessonQuizzesPassed && !playerView.classList.contains("hidden")) {
+        completedLessons.add(lesson.id);
+        saveUserProgress();
+        document.getElementById("lessonCompleteBanner").classList.remove("hidden");
+        document.getElementById("nextLessonBtn").classList.toggle("hidden", currentLessonIndex + 1 >= LESSONS.length);
+      }
+
+      // ปลดล็อกปุ่มส่งผลเมื่อเรียนจบครบทุกบทเรียน
+      const allLessonsDone = LESSONS.length > 0 && LESSONS.every(l => completedLessons.has(l.id));
+      if (allLessonsDone) {
         completeBtn.disabled = false;
         completeBtn.className = "w-full md:w-auto px-6 py-2.5 rounded-xl font-bold text-sm utmb-btn-gold cursor-pointer";
-        document.getElementById("completionDesc").textContent = "คุณรับชมวิดีโอและตอบคำถามครบถ้วนแล้ว กดปุ่มเพื่อบันทึกผลได้เลยค่ะ";
+        document.getElementById("completionDesc").textContent = "คุณรับชมวิดีโอครบทุกบทเรียนและตอบคำถามครบถ้วนแล้ว กดปุ่มเพื่อบันทึกผลได้เลยค่ะ";
+      } else {
+        completeBtn.disabled = true;
+        completeBtn.className = "w-full md:w-auto px-6 py-2.5 rounded-xl font-semibold text-sm transition bg-slate-200 text-slate-400 cursor-not-allowed";
       }
     }
 
@@ -925,11 +1231,13 @@
       completeBtn.disabled = true;
       completeBtn.textContent = "กำลังบันทึกข้อมูล...";
 
+      const totalQuizzes = LESSONS.reduce((sum, l) => sum + (l.quizzes ? l.quizzes.length : 0), 0);
+
       const payload = {
         name: userInfo.name,
         id: userInfo.id,
         progress: "100%",
-        score: `${passedCheckpoints.size}/${QUIZ_CHECKPOINTS.length}`,
+        score: `${totalQuizzes}/${totalQuizzes}`,
         status: "ผ่านการอบรม"
       };
 
@@ -981,15 +1289,72 @@
       document.getElementById("loginUsername").focus();
     }
 
+    let adminSelectedLessonIdx = 0;
+    let adminQuizLessonIdx = 0;
+
     function openAdminModal() {
       document.getElementById("adminScriptUrl").value = GOOGLE_SCRIPT_URL === "YOUR_WEB_APP_URL_HERE" ? "" : GOOGLE_SCRIPT_URL;
-      document.getElementById("adminVideoUrl").value = VIDEO_URL;
+      document.getElementById("adminCourseTitle").value = COURSE_INFO.title;
+      document.getElementById("adminCourseIntro").value = COURSE_INFO.intro;
       document.getElementById("adminVideoStatus").textContent = "";
-      resetQuizForm();
-      renderAdminQuizList();
+      populateAdminLessonSelects();
+      loadSelectedLessonInAdmin();
+      onAdminQuizLessonChange();
       renderBackupTable();
       switchAdminTab("video");
       adminModal.classList.remove("hidden");
+    }
+
+    function populateAdminLessonSelects() {
+      const opts = LESSONS.map((l, i) => `<option value="${i}">บทที่ ${i + 1}: ${escapeHtml(l.title)}</option>`).join("");
+      document.getElementById("adminLessonSelect").innerHTML = opts;
+      document.getElementById("adminQuizLessonSelect").innerHTML = opts;
+      document.getElementById("adminLessonSelect").value = String(Math.min(adminSelectedLessonIdx, LESSONS.length - 1));
+      document.getElementById("adminQuizLessonSelect").value = String(Math.min(adminQuizLessonIdx, LESSONS.length - 1));
+    }
+
+    function loadSelectedLessonInAdmin() {
+      adminSelectedLessonIdx = parseInt(document.getElementById("adminLessonSelect").value, 10) || 0;
+      const lesson = LESSONS[adminSelectedLessonIdx];
+      if (!lesson) return;
+      document.getElementById("adminLessonTitle").value = lesson.title || "";
+      document.getElementById("adminLessonDesc").value = lesson.description || "";
+      document.getElementById("adminVideoUrl").value = lesson.videoUrl || "";
+    }
+
+    function addNewLessonInAdmin() {
+      const newId = LESSONS.length ? Math.max(...LESSONS.map(l => l.id)) + 1 : 1;
+      const num = LESSONS.length + 1;
+      LESSONS.push({
+        id: newId,
+        title: `บทที่ ${num}: บทเรียนใหม่`,
+        description: "คำอธิบายบทเรียน",
+        videoUrl: VIDEO_URL,
+        quizzes: []
+      });
+      adminSelectedLessonIdx = LESSONS.length - 1;
+      populateAdminLessonSelects();
+      loadSelectedLessonInAdmin();
+      renderCourseLobby();
+    }
+
+    function deleteSelectedLessonInAdmin() {
+      if (LESSONS.length <= 1) return alert("ต้องมีบทเรียนอย่างน้อย 1 บทครับ");
+      if (!confirm("ต้องการลบบทเรียนนี้ใช่หรือไม่?")) return;
+      LESSONS.splice(adminSelectedLessonIdx, 1);
+      adminSelectedLessonIdx = 0;
+      adminQuizLessonIdx = 0;
+      populateAdminLessonSelects();
+      loadSelectedLessonInAdmin();
+      onAdminQuizLessonChange();
+      renderCourseLobby();
+    }
+
+    function onAdminQuizLessonChange() {
+      adminQuizLessonIdx = parseInt(document.getElementById("adminQuizLessonSelect").value, 10) || 0;
+      QUIZ_CHECKPOINTS = LESSONS[adminQuizLessonIdx] ? LESSONS[adminQuizLessonIdx].quizzes : [];
+      resetQuizForm();
+      renderAdminQuizList();
     }
 
     function closeAdminModal() {
@@ -1023,29 +1388,40 @@
 
     async function saveAdminVideoConfig() {
       const newScriptUrl = document.getElementById("adminScriptUrl").value.trim();
+      const newCourseTitle = document.getElementById("adminCourseTitle").value.trim();
+      const newCourseIntro = document.getElementById("adminCourseIntro").value.trim();
+      const newLessonTitle = document.getElementById("adminLessonTitle").value.trim();
+      const newLessonDesc = document.getElementById("adminLessonDesc").value.trim();
       const newVideoUrl = document.getElementById("adminVideoUrl").value.trim();
 
       if (newScriptUrl) {
         GOOGLE_SCRIPT_URL = newScriptUrl;
         localStorage.setItem("training_script_url", GOOGLE_SCRIPT_URL);
       }
-      if (newVideoUrl) {
-        localObjectUrl = null;
-        VIDEO_URL = newVideoUrl;
-        localStorage.setItem("training_video_url", VIDEO_URL);
-        video.src = VIDEO_URL;
-        maxWatchedTime = 0;
-        isVideoEnded = false;
+      if (newCourseTitle) COURSE_INFO.title = newCourseTitle;
+      if (newCourseIntro) COURSE_INFO.intro = newCourseIntro;
+
+      const lesson = LESSONS[adminSelectedLessonIdx];
+      if (lesson) {
+        if (newLessonTitle) lesson.title = newLessonTitle;
+        lesson.description = newLessonDesc;
+        if (newVideoUrl) {
+          localObjectUrl = null;
+          lesson.videoUrl = newVideoUrl;
+        }
       }
 
+      populateAdminLessonSelects();
+      renderCourseLobby();
       await syncConfigToSheets(true);
-      setStatusBanner(document.getElementById("adminVideoStatus"), ICON_SUCCESS, "บันทึกการตั้งค่าเรียบร้อยแล้ว!", "text-xs text-emerald-700 font-medium");
+      setStatusBanner(document.getElementById("adminVideoStatus"), ICON_SUCCESS, "บันทึกหลักสูตรและบทเรียนเรียบร้อยแล้ว!", "text-xs text-emerald-700 font-medium");
     }
 
     async function syncConfigToSheets(silent = false) {
-      localStorage.setItem("training_quizzes", JSON.stringify(QUIZ_CHECKPOINTS));
+      localStorage.setItem("training_course_info", JSON.stringify(COURSE_INFO));
+      localStorage.setItem("training_lessons", JSON.stringify(LESSONS));
       if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === "YOUR_WEB_APP_URL_HERE") {
-        if (!silent) alert("บันทึกข้อสอบลงในเครื่องเรียบร้อย (ยังไม่ได้ตั้งค่า Google Script URL)");
+        if (!silent) alert("บันทึกหลักสูตรลงในเครื่องเรียบร้อย (ยังไม่ได้ตั้งค่า Google Script URL)");
         return;
       }
       try {
@@ -1055,11 +1431,12 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "saveConfig",
-            videoUrl: VIDEO_URL,
-            quizzes: QUIZ_CHECKPOINTS
+            videoUrl: LESSONS[0] ? LESSONS[0].videoUrl : VIDEO_URL,
+            courseInfo: COURSE_INFO,
+            lessons: LESSONS
           })
         });
-        if (!silent) alert("☁️ บันทึกวิดีโอและชุดข้อสอบขึ้น Google Sheets เรียบร้อยแล้ว!");
+        if (!silent) alert("บันทึกหลักสูตร วิดีโอ และชุดข้อสอบขึ้น Google Sheets เรียบร้อยแล้ว!");
       } catch (err) {
         if (!silent) alert("เกิดข้อผิดพลาดในการซิงก์: " + err.message);
       }
@@ -1129,11 +1506,15 @@
       }
 
       QUIZ_CHECKPOINTS.sort((a, b) => a.time - b.time);
-      localStorage.setItem("training_quizzes", JSON.stringify(QUIZ_CHECKPOINTS));
+      if (LESSONS[adminQuizLessonIdx]) {
+        LESSONS[adminQuizLessonIdx].quizzes = QUIZ_CHECKPOINTS;
+      }
+      localStorage.setItem("training_lessons", JSON.stringify(LESSONS));
       passedCheckpoints.clear();
       updateCheckpointCounter();
       renderCheckpointMarkers();
       renderAdminQuizList();
+      renderCourseLobby();
       resetQuizForm();
     }
 
@@ -1153,11 +1534,15 @@
     function deleteQuizItem(id) {
       if (!confirm("ต้องการลบข้อสอบข้อนี้ใช่หรือไม่?")) return;
       QUIZ_CHECKPOINTS = QUIZ_CHECKPOINTS.filter(q => q.id !== id);
-      localStorage.setItem("training_quizzes", JSON.stringify(QUIZ_CHECKPOINTS));
+      if (LESSONS[adminQuizLessonIdx]) {
+        LESSONS[adminQuizLessonIdx].quizzes = QUIZ_CHECKPOINTS;
+      }
+      localStorage.setItem("training_lessons", JSON.stringify(LESSONS));
       passedCheckpoints.delete(id);
       updateCheckpointCounter();
       renderCheckpointMarkers();
       renderAdminQuizList();
+      renderCourseLobby();
     }
 
     function renderAdminQuizList() {

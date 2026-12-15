@@ -56,11 +56,16 @@ function doPost(e) {
         configSheet = ss.insertSheet("Config");
         configSheet.appendRow(["videoUrl", "quizzesJson", "updatedAt"]);
       }
+      const payloadJson = JSON.stringify({
+        courseInfo: data.courseInfo || null,
+        lessons: data.lessons || null,
+        quizzes: data.quizzes || []
+      });
       if (configSheet.getLastRow() < 2) {
-        configSheet.appendRow([data.videoUrl || "", JSON.stringify(data.quizzes || []), new Date()]);
+        configSheet.appendRow([data.videoUrl || "", payloadJson, new Date()]);
       } else {
         configSheet.getRange(2, 1, 1, 3).setValues([
-          [data.videoUrl || "", JSON.stringify(data.quizzes || []), new Date()]
+          [data.videoUrl || "", payloadJson, new Date()]
         ]);
       }
       return ContentService
@@ -137,11 +142,14 @@ function doGet(e) {
           .setMimeType(ContentService.MimeType.JSON);
       }
       const row = configSheet.getRange(2, 1, 1, 3).getValues()[0];
+      const parsed = row[1] ? JSON.parse(row[1]) : {};
       return ContentService
         .createTextOutput(JSON.stringify({
           result: "success",
           videoUrl: row[0] || "",
-          quizzes: row[1] ? JSON.parse(row[1]) : []
+          courseInfo: parsed.courseInfo || null,
+          lessons: parsed.lessons || null,
+          quizzes: Array.isArray(parsed) ? parsed : (parsed.quizzes || [])
         }))
         .setMimeType(ContentService.MimeType.JSON);
     }
