@@ -678,6 +678,10 @@
     let userInfo = { name: "", id: "" };
     let currentLessonIndex = 0;
     let completedLessons = new Set();
+    let lessonStates = {};
+    let isCourseSubmitted = false;
+    let pendingResumeTime = null;
+    let lastLocalSaveAt = 0;
     let maxWatchedTime = 0;
     let passedCheckpoints = new Set();
     let activeCheckpoint = null;
@@ -731,19 +735,100 @@
       }
     }
 
+    function getUserProgressKey() {
+      return (userInfo.id || userInfo.name || "").trim();
+    }
+
+    function mergeProgressData(data) {
+      if (!data || typeof data !== "object") return;
+      if (Array.isArray(data.completedLessons)) {
+        data.completedLessons.forEach(id => completedLessons.add(id));
+      }
+      if (data.lessonStates && typeof data.lessonStates === "object") {
+        Object.keys(data.lessonStates).forEach(lid => {
+          const incoming = data.lessonStates[lid] || {};
+          const existing = lessonStates[lid] || {};
+          const mergedQuizzes = Array.from(new Set([...(existing.passedQuizIds || []), ...(incoming.passedQuizIds || [])]));
+          const maxWatched = Math.max(existing.maxWatchedTime || 0, incoming.maxWatchedTime || 0);
+          const curTime = Math.max(existing.currentTime || 0, incoming.currentTime || 0);
+          lessonStates[lid] = {
+            maxWatchedTime: maxWatched,
+            currentTime: Math.min(curTime, maxWatched || curTime),
+            passedQuizIds: mergedQuizzes,
+            isEnded: Boolean(existing.isEnded || incoming.isEnded)
+          };
+        });
+      }
+      if (data.submitted) isCourseSubmitted = true;
+    }
+
     function loadUserProgress() {
-      if (!userInfo.id) return;
+      completedLessons = new Set();
+      lessonStates = {};
+      isCourseSubmitted = false;
+      const key = getUserProgressKey();
+      if (!key) return;
+
       try {
-        const saved = JSON.parse(localStorage.getItem(`training_completed_${userInfo.id}`) || "[]");
-        completedLessons = new Set(saved);
-      } catch (_) {
-        completedLessons = new Set();
+        const saved = JSON.parse(localStorage.getItem(`training_progress_${key}`) || "null");
+        if (saved) mergeProgressData(saved);
+      } catch (_) {}
+
+      // ดึงความคืบหน้าล่าสุดจาก Google Sheets (ถ้ามี) เพื่อไม่ให้ข้อมูลหายแม้เปลี่ยนเครื่อง
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_WEB_APP_URL_HERE") {
+        fetch(`${GOOGLE_SCRIPT_URL}?action=getProgress&userKey=${encodeURIComponent(key)}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.result === "success" && data.progressData) {
+              mergeProgressData(data.progressData);
+              localStorage.setItem(`training_progress_${key}`, JSON.stringify({
+                completedLessons: Array.from(completedLessons),
+                lessonStates,
+                submitted: isCourseSubmitted
+              }));
+              renderCourseLobby();
+            }
+          })
+          .catch(() => {});
       }
     }
 
-    function saveUserProgress() {
-      if (!userInfo.id) return;
-      localStorage.setItem(`training_completed_${userInfo.id}`, JSON.stringify(Array.from(completedLessons)));
+    function saveCurrentLessonState(syncCloud = false) {
+      const lesson = LESSONS[currentLessonIndex];
+      if (lesson && !playerView.classList.contains("hidden")) {
+        lessonStates[lesson.id] = {
+          maxWatchedTime,
+          currentTime: video.currentTime || 0,
+          passedQuizIds: Array.from(passedCheckpoints),
+          isEnded: isVideoEnded
+        };
+      }
+      saveUserProgress(syncCloud);
+    }
+
+    function saveUserProgress(syncCloud = false) {
+      const key = getUserProgressKey();
+      if (!key) return;
+      const progressData = {
+        completedLessons: Array.from(completedLessons),
+        lessonStates,
+        submitted: isCourseSubmitted
+      };
+      localStorage.setItem(`training_progress_${key}`, JSON.stringify(progressData));
+
+      if (syncCloud && GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_WEB_APP_URL_HERE") {
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "saveProgress",
+            userKey: key,
+            name: userInfo.name,
+            progressData
+          })
+        }).catch(() => {});
+      }
     }
 
     function renderCourseLobby() {
@@ -763,12 +848,17 @@
         const prevDone = idx === 0 || completedLessons.has(LESSONS[idx - 1].id);
         const isUnlocked = isDone || prevDone;
         const quizCount = (lesson.quizzes || []).length;
+        const savedState = lessonStates[lesson.id];
+        const hasPartial = !isDone && savedState && savedState.maxWatchedTime > 0;
 
         let statusHtml = "";
         let actionBtnHtml = "";
         if (isDone) {
           statusHtml = `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-1 rounded-full">${ICON_SUCCESS} ผ่านแล้ว</span>`;
           actionBtnHtml = `<button onclick="openLesson(${idx})" class="bg-slate-100 hover:bg-slate-200 text-[#091338] text-xs font-bold px-4 py-2 rounded-xl transition shrink-0">ทบทวนบทเรียน</button>`;
+        } else if (hasPartial) {
+          statusHtml = `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full">กำลังเรียนค้างไว้ (${formatTime(savedState.maxWatchedTime)})</span>`;
+          actionBtnHtml = `<button onclick="openLesson(${idx})" class="utmb-btn-gold text-xs font-bold px-4 py-2 rounded-xl shrink-0 flex items-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> เรียนต่อจากที่ค้างไว้</button>`;
         } else if (isUnlocked) {
           statusHtml = `<span class="inline-flex items-center gap-1 bg-[#FDF8E7] text-[#091338] border border-[#D8BF6B] text-[11px] font-bold px-2.5 py-1 rounded-full">พร้อมเรียน</span>`;
           actionBtnHtml = `<button onclick="openLesson(${idx})" class="utmb-btn-gold text-xs font-bold px-4 py-2 rounded-xl shrink-0 flex items-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> เข้าสู่บทเรียน</button>`;
@@ -806,22 +896,24 @@
       if (!lesson) return;
 
       QUIZ_CHECKPOINTS = lesson.quizzes || [];
-      maxWatchedTime = 0;
-      passedCheckpoints = new Set();
+      const savedState = lessonStates[lesson.id] || {};
+      maxWatchedTime = savedState.maxWatchedTime || 0;
+      passedCheckpoints = new Set(savedState.passedQuizIds || []);
       activeCheckpoint = null;
-      isVideoEnded = false;
+      isVideoEnded = Boolean(savedState.isEnded || completedLessons.has(lesson.id));
+      pendingResumeTime = isVideoEnded ? 0 : (savedState.currentTime || savedState.maxWatchedTime || 0);
 
       document.getElementById("currentLessonBadge").textContent = `LESSON ${idx + 1} OF ${LESSONS.length}`;
       document.getElementById("currentLessonTitle").textContent = lesson.title;
-      document.getElementById("lessonCompleteBanner").classList.add("hidden");
+      document.getElementById("lessonCompleteBanner").classList.toggle("hidden", !completedLessons.has(lesson.id));
+      document.getElementById("nextLessonBtn").classList.toggle("hidden", idx + 1 >= LESSONS.length);
       document.getElementById("tabWarning").classList.add("hidden");
       document.getElementById("currentBar").style.width = "0%";
       document.getElementById("watchedBar").style.width = "0%";
-      document.getElementById("currentTimeText").textContent = "00:00";
+      document.getElementById("currentTimeText").textContent = formatTime(pendingResumeTime);
       document.getElementById("durationText").textContent = "00:00";
 
       video.src = localObjectUrl && idx === 0 ? localObjectUrl : lesson.videoUrl;
-      video.currentTime = 0;
       updateCheckpointCounter();
       renderCheckpointMarkers();
 
@@ -831,6 +923,7 @@
     }
 
     function backToLobby() {
+      saveCurrentLessonState(true);
       if (!video.paused) video.pause();
       quizModal.classList.add("hidden");
       playerView.classList.add("hidden");
@@ -1008,11 +1101,17 @@
     }
 
     function logout() {
+      saveCurrentLessonState(true);
       if (!video.paused) video.pause();
       currentRole = null;
       userInfo = { name: "", id: "" };
+      completedLessons = new Set();
+      lessonStates = {};
+      isCourseSubmitted = false;
       document.getElementById("userBadge").classList.add("hidden");
       document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("completionCard").classList.remove("hidden");
+      document.getElementById("successCard").classList.add("hidden");
       closeAdminModal();
       document.getElementById("loginForm").reset();
       document.getElementById("registerForm").reset();
@@ -1048,11 +1147,25 @@
     });
     video.addEventListener("pause", () => {
       playPauseBtn.innerHTML = `<svg class="w-4 h-4 text-[#D8BF6B]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> เล่น`;
+      saveCurrentLessonState(true);
     });
 
-    // วาดจุด Checkpoint บนแถบเวลาเมื่อโหลดความยาวคลิปเสร็จ
+    // วาดจุด Checkpoint บนแถบเวลาเมื่อโหลดความยาวคลิปเสร็จ และคืนค่าตำแหน่งที่ดูค้างไว้
     video.addEventListener("loadedmetadata", () => {
       document.getElementById("durationText").textContent = formatTime(video.duration);
+      if (pendingResumeTime !== null && video.duration) {
+        const target = Math.min(pendingResumeTime, Math.max(0, video.duration - 0.5));
+        if (target > 0) video.currentTime = target;
+        pendingResumeTime = null;
+      }
+      if (isVideoEnded && video.duration) {
+        maxWatchedTime = video.duration;
+      }
+      if (video.duration) {
+        document.getElementById("currentBar").style.width = `${(video.currentTime / video.duration) * 100}%`;
+        document.getElementById("watchedBar").style.width = `${(maxWatchedTime / video.duration) * 100}%`;
+        document.getElementById("currentTimeText").textContent = formatTime(video.currentTime);
+      }
       renderCheckpointMarkers();
     });
 
@@ -1140,6 +1253,13 @@
         openQuizModal(dueQuiz);
       }
 
+      // บันทึกตำแหน่งที่ดูค้างไว้ลงเครื่องทุก 3 วินาที
+      const now = Date.now();
+      if (!video.paused && now - lastLocalSaveAt > 3000) {
+        lastLocalSaveAt = now;
+        saveCurrentLessonState(false);
+      }
+
       checkCompletionReady();
     });
 
@@ -1148,6 +1268,7 @@
       maxWatchedTime = video.duration;
       document.getElementById("displayProgress").textContent = "100%";
       document.getElementById("watchedBar").style.width = "100%";
+      saveCurrentLessonState(true);
       checkCompletionReady();
     });
 
@@ -1203,6 +1324,7 @@
         quizModal.classList.add("hidden");
         updateCheckpointCounter();
         renderCheckpointMarkers();
+        saveCurrentLessonState(true);
         checkCompletionReady();
         video.play();
       } else {
@@ -1220,11 +1342,25 @@
 
       // หากบทเรียนที่กำลังดูอยู่จบครบ 100% + ตอบครบทุกข้อ
       if (lesson && isVideoEnded && allLessonQuizzesPassed && !playerView.classList.contains("hidden")) {
+        const isNewlyDone = !completedLessons.has(lesson.id);
         completedLessons.add(lesson.id);
-        saveUserProgress();
+        saveCurrentLessonState(isNewlyDone);
         document.getElementById("lessonCompleteBanner").classList.remove("hidden");
         document.getElementById("nextLessonBtn").classList.toggle("hidden", currentLessonIndex + 1 >= LESSONS.length);
       }
+
+      // แสดงผลสำเร็จทันทีหากผู้เรียนคนนี้เคยส่งผลแล้ว
+      if (isCourseSubmitted) {
+        document.getElementById("completionCard").classList.add("hidden");
+        document.getElementById("successCard").classList.remove("hidden");
+        const totalQuizzes = LESSONS.reduce((sum, l) => sum + (l.quizzes ? l.quizzes.length : 0), 0);
+        document.getElementById("summaryDetail").textContent =
+          `ผู้เรียน: ${userInfo.name} (${userInfo.id}) | คะแนนคำถาม: ${totalQuizzes}/${totalQuizzes} | สถานะ: ผ่านการอบรม`;
+        return;
+      }
+
+      document.getElementById("completionCard").classList.remove("hidden");
+      document.getElementById("successCard").classList.add("hidden");
 
       // ปลดล็อกปุ่มส่งผลเมื่อเรียนจบครบทุกบทเรียน
       const allLessonsDone = LESSONS.length > 0 && LESSONS.every(l => completedLessons.has(l.id));
@@ -1271,6 +1407,8 @@
             body: JSON.stringify(payload)
           });
         }
+        isCourseSubmitted = true;
+        saveUserProgress(true);
         document.getElementById("completionCard").classList.add("hidden");
         document.getElementById("successCard").classList.remove("hidden");
         document.getElementById("summaryDetail").textContent =

@@ -73,6 +73,32 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
+    // 2.5 บันทึกความคืบหน้ารายบุคคล (ดูค้างไว้ / บทเรียนที่ผ่านแล้ว)
+    if (data.action === "saveProgress") {
+      let progSheet = ss.getSheetByName("Progress");
+      if (!progSheet) {
+        progSheet = ss.insertSheet("Progress");
+        progSheet.appendRow(["userKey", "name", "progressJson", "updatedAt"]);
+      }
+      const key = String(data.userKey || "").trim();
+      const progJson = JSON.stringify(data.progressData || {});
+      const lastRow = progSheet.getLastRow();
+      let foundRow = -1;
+      if (lastRow >= 2) {
+        const keys = progSheet.getRange(2, 1, lastRow - 1, 1).getValues().flat();
+        const idx = keys.findIndex(k => String(k) === key);
+        if (idx !== -1) foundRow = idx + 2;
+      }
+      if (foundRow !== -1) {
+        progSheet.getRange(foundRow, 1, 1, 4).setValues([[key, data.name || "", progJson, new Date()]]);
+      } else {
+        progSheet.appendRow([key, data.name || "", progJson, new Date()]);
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify({ result: "success", action: "saveProgress" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     // 3. ผู้เรียนส่งผลการอบรม (โครงสร้าง JSON เดิม)
     const sheet = ss.getSheets()[0];
     if (sheet.getLastRow() === 0) {
@@ -150,6 +176,30 @@ function doGet(e) {
           courseInfo: parsed.courseInfo || null,
           lessons: parsed.lessons || null,
           quizzes: Array.isArray(parsed) ? parsed : (parsed.quizzes || [])
+        }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // ดึงความคืบหน้ารายบุคคล (สำหรับเรียนต่อจากที่ค้างไว้ / จำบทที่ผ่านแล้ว)
+    if (action === "getProgress") {
+      const key = String(e.parameter.userKey || "").trim();
+      const progSheet = ss.getSheetByName("Progress");
+      if (!progSheet || progSheet.getLastRow() < 2) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ result: "empty" }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      const rows = progSheet.getRange(2, 1, progSheet.getLastRow() - 1, 4).getValues();
+      const row = rows.find(r => String(r[0]) === key);
+      if (!row) {
+        return ContentService
+          .createTextOutput(JSON.stringify({ result: "empty" }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify({
+          result: "success",
+          progressData: row[2] ? JSON.parse(row[2]) : {}
         }))
         .setMimeType(ContentService.MimeType.JSON);
     }
