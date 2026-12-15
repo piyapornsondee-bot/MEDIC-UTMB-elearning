@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบอบรมออนไลน์ | Chiang Mai Thailand by UTMB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #FAFBFD;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23091338' stroke-opacity='0.045' stroke-width='1.2'%3E%3Ccircle cx='300' cy='300' r='80'/%3E%3Ccircle cx='300' cy='300' r='130'/%3E%3Ccircle cx='300' cy='300' r='185'/%3E%3Ccircle cx='300' cy='300' r='245'/%3E%3Ccircle cx='300' cy='300' r='310'/%3E%3Ccircle cx='300' cy='300' r='380'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .font-display { font-family: 'Space Grotesk', 'Prompt', sans-serif; }
+    .utmb-topo-dark {
+      background-color: #091338;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500' viewBox='0 0 500 500'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.055' stroke-width='1.2'%3E%3Ccircle cx='420' cy='250' r='90'/%3E%3Ccircle cx='420' cy='250' r='145'/%3E%3Ccircle cx='420' cy='250' r='205'/%3E%3Ccircle cx='420' cy='250' r='270'/%3E%3Ccircle cx='420' cy='250' r='340'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .utmb-btn-gold {
+      background-color: #D8BF6B;
+      color: #091338;
+      border: 2px solid #091338;
+      box-shadow: 3px 3px 0 #091338;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .utmb-btn-gold:hover:not(:disabled) {
+      background-color: #E2CB7D;
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 #091338;
+    }
+    .utmb-btn-gold:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #091338;
+    }
+    /* ซ่อนปุ่มดาวน์โหลดและปุ่มควบคุมมาตรฐานบางส่วน */
+    video::-internal-media-controls-download-button { display: none; }
+    video::-webkit-media-controls-enclosure { overflow: hidden; }
+  </style>
+</head>
+<body class="text-[#091338] min-h-screen flex flex-col">
+
+  <!-- Header (Chiang Mai Thailand by UTMB Theme) -->
+  <header class="utmb-topo-dark text-white shadow-lg border-b-4 border-[#D8BF6B]">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- UTMB Chiang Mai Mountain Emblem -->
+        <div class="w-11 h-11 rounded-full bg-[#D8BF6B] border-2 border-white/20 flex items-center justify-center shrink-0 shadow">
+          <svg class="w-6 h-6 text-[#091338]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3L2 19h20L12 3zm0 3.8l6.2 10.2H5.8L12 6.8z"/>
+            <path d="M9.5 14l2.5-4 2.5 4h-5z" opacity="0.85"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-display text-xs font-bold tracking-wider uppercase text-white">CHIANG MAI THAILAND</span>
+            <span class="font-display bg-[#D8BF6B] text-[#091338] text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded">BY UTMB</span>
+            <span class="font-display bg-[#E86335] text-white text-[9px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded">TRAINING</span>
+          </div>
+          <h1 class="text-base md:text-lg font-bold tracking-tight mt-0.5">ระบบเรียนรู้และประเมินผลผ่านวิดีโอ</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="userBadge" class="hidden bg-white/10 border border-white/20 px-3 py-1.5 rounded-full text-xs md:text-sm flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#D8BF6B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="displayUserName" class="font-medium"></span>
+          <span class="text-white/30">|</span>
+          <span id="displayProgress" class="font-display font-bold text-[#D8BF6B]">0%</span>
+        </div>
+        <button onclick="openAdminAuth()" class="bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg border border-white/20 transition flex items-center gap-1.5 font-medium">
+          <svg class="w-3.5 h-3.5 text-[#D8BF6B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          ผู้ดูแลระบบ
+        </button>
+        <button id="logoutBtn" onclick="logout()" class="hidden bg-[#E86335] hover:bg-[#d55428] text-white text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1 font-medium">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          ออกจากระบบ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
+
+    <!-- Warning Banner (Tab Switch / Anti-Idle) -->
+    <div id="tabWarning" class="hidden bg-[#FDF8E7] border-2 border-[#091338] text-[#091338] p-4 rounded-xl shadow-sm flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-[#D8BF6B] border-2 border-[#091338] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-[#091338]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div>
+          <p class="font-bold text-sm">วิดีโอหยุดชั่วคราว</p>
+          <p class="text-xs text-slate-600 mt-0.5">ระบบตรวจพบว่าคุณสลับแท็บหรือออกจากหน้าจอ กรุณากดปุ่มเล่นเพื่อรับชมต่อ</p>
+        </div>
+      </div>
+      <button onclick="dismissTabWarning()" class="utmb-btn-gold text-xs px-3.5 py-1.5 rounded-lg font-bold shrink-0">
+        รับทราบและดูต่อ
+      </button>
+    </div>
+
+    <!-- Video Card -->
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden border-2 border-[#091338]/15">
+      <div class="relative bg-[#091338] aspect-video group">
+        <video id="trainingVideo" class="w-full h-full object-contain" playsinline disablePictureInPicture controlsList="nodownload noplaybackrate">
+          <!-- ลิงก์วิดีโอจะถูกใส่จาก JS ด้านล่าง -->
+          เบราว์เซอร์ของคุณไม่รองรับการเล่นวิดีโอ HTML5
+        </video>
+
+        <!-- Toast Alert (ป้องกันการกรอ) -->
+        <div id="skipToast" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-[#E86335] text-white text-xs md:text-sm font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          ไม่สามารถกรอวิดีโอไปข้างหน้าได้
+        </div>
+
+        <!-- Quiz Checkpoint Overlay Modal -->
+        <div id="quizModal" class="hidden absolute inset-0 bg-[#091338]/90 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+          <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-2 border-[#D8BF6B] space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <span class="bg-[#091338] text-[#D8BF6B] text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                คำถามตรวจสอบความเข้าใจ
+              </span>
+              <span id="quizTimeLabel" class="font-display text-xs font-semibold text-slate-500"></span>
+            </div>
+            <h2 id="quizQuestion" class="text-base md:text-lg font-bold text-[#091338] leading-relaxed"></h2>
+            <div id="quizOptions" class="space-y-2.5"></div>
+            <p id="quizFeedback" class="hidden text-sm font-medium p-2.5 rounded-lg"></p>
+            <div class="pt-2 flex justify-end">
+              <button id="submitQuizBtn" onclick="checkQuizAnswer()" class="utmb-btn-gold px-5 py-2 rounded-xl text-sm font-bold">
+                ส่งคำตอบ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Controls & Progress Bar -->
+      <div class="p-4 bg-white space-y-3">
+        <!-- Custom Timeline with Checkpoint Markers -->
+        <div class="relative w-full h-3 bg-slate-200 rounded-full cursor-pointer select-none" id="progressContainer">
+          <div id="watchedBar" class="absolute top-0 left-0 h-full bg-[#D8BF6B]/45 rounded-full pointer-events-none" style="width: 0%;"></div>
+          <div id="currentBar" class="absolute top-0 left-0 h-full bg-gradient-to-r from-[#091338] to-[#D8BF6B] rounded-full pointer-events-none" style="width: 0%;"></div>
+          <div id="checkpointMarkers" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div class="flex items-center gap-2.5">
+            <button id="playPauseBtn" onclick="togglePlay()" class="bg-[#091338] hover:bg-[#13235c] text-white px-4 py-1.5 rounded-lg text-sm font-semibold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-[#D8BF6B]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              เล่น
+            </button>
+            <button onclick="rewind10()" class="bg-slate-100 hover:bg-slate-200 text-[#091338] px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              ย้อนหลัง 10 วิ
+            </button>
+            <span class="font-display text-sm text-slate-600 font-semibold">
+              <span id="currentTimeText">00:00</span> / <span id="durationText">00:00</span>
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3 text-xs text-slate-500">
+            <span>ความเร็ว: <strong class="text-[#091338]">1.0x (ล็อก)</strong></span>
+            <span>คำถามที่ผ่าน: <strong id="checkpointStatus" class="font-display text-[#091338]">0/0</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completion & Submit Section -->
+    <div id="completionCard" class="bg-white rounded-2xl shadow-md border-2 border-[#091338]/15 p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div>
+        <h3 class="font-bold text-[#091338]">สถานะการอบรม</h3>
+        <p id="completionDesc" class="text-sm text-slate-500 mt-0.5">
+          กรุณารับชมวิดีโอให้ครบ 100% และตอบคำถามทุกข้อเพื่อปลดล็อกปุ่มบันทึกผล
+        </p>
+      </div>
+      <button id="completeBtn" disabled onclick="handleFinalSubmit()" class="w-full md:w-auto px-6 py-2.5 rounded-xl font-semibold text-sm transition bg-slate-200 text-slate-400 cursor-not-allowed">
+        บันทึกผลการอบรม
+      </button>
+    </div>
+
+    <!-- Success Summary Card (Hidden initially) -->
+    <div id="successCard" class="hidden utmb-topo-dark text-white border-2 border-[#D8BF6B] rounded-2xl p-6 text-center space-y-2.5 shadow-lg">
+      <div class="w-12 h-12 rounded-full bg-[#D8BF6B] text-[#091338] mx-auto flex items-center justify-center">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-[#D8BF6B]">บันทึกผลการอบรมเรียบร้อยแล้ว!</h3>
+      <p id="summaryDetail" class="text-sm text-slate-200"></p>
+    </div>
+
+  </main>
+
+  <!-- Admin Panel Modal -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-[#091338]/80 backdrop-blur-sm flex items-center justify-center p-3 md:p-6 z-50">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border-2 border-[#091338]">
+      <!-- Admin Header -->
+      <div class="utmb-topo-dark text-white px-5 py-4 flex items-center justify-between border-b-4 border-[#D8BF6B]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-[#D8BF6B] text-[#091338] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <div>
+            <h2 class="text-base md:text-lg font-bold tracking-tight">หน้าต่างผู้ดูแลระบบ (Admin Panel)</h2>
+            <p class="text-xs text-slate-300">จัดการวิดีโอ ข้อสอบแทรกระหว่างคลิป และ Backup ข้อมูลผู้เรียน</p>
+          </div>
+        </div>
+        <button onclick="closeAdminModal()" class="bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg border border-white/20 transition font-medium">ปิดหน้าต่าง</button>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-5 gap-2 pt-2">
+        <button id="tabBtnVideo" onclick="switchAdminTab('video')" class="px-4 py-2 text-xs md:text-sm font-bold rounded-t-lg border-b-2 border-[#091338] text-[#091338] bg-white flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>
+          วิดีโอ &amp; ลิงก์ระบบ
+        </button>
+        <button id="tabBtnQuiz" onclick="switchAdminTab('quiz')" class="px-4 py-2 text-xs md:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-slate-500 hover:text-[#091338] flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          จัดการข้อสอบ
+        </button>
+        <button id="tabBtnBackup" onclick="switchAdminTab('backup')" class="px-4 py-2 text-xs md:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-slate-500 hover:text-[#091338] flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          Backup ข้อมูลผู้เรียน
+        </button>
+      </div>
+
+      <!-- Admin Content Body -->
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+
+        <!-- Tab 1: Video & System Config -->
+        <div id="adminTabVideo" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-[#091338] mb-1">Google Apps Script Web App URL (/exec)</label>
+            <input id="adminScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#091338]" />
+            <p class="text-xs text-slate-400 mt-1">ใช้สำหรับส่งผลผู้เรียน ซิงก์วิดีโอ/ข้อสอบ และดึงข้อมูล Backup จาก Google Sheets</p>
+          </div>
+
+          <div class="border-t pt-4 space-y-3">
+            <label class="block text-sm font-semibold text-[#091338]">ลิงก์วิดีโอจริง (.mp4 URL สำหรับเผยแพร่ออนไลน์)</label>
+            <input id="adminVideoUrl" type="url" placeholder="https://example.com/training.mp4" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#091338]" />
+
+            <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 space-y-2">
+              <label class="block text-xs font-semibold text-[#091338]">หรือเลือกไฟล์วิดีโอจากเครื่อง (.mp4 / .webm) เพื่อทดสอบทันที:</label>
+              <input id="adminVideoFile" type="file" accept="video/*" onchange="handleLocalVideoUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#091338] file:text-[#D8BF6B] hover:file:bg-[#13235c]" />
+              <p class="text-[11px] text-amber-700">
+                * หมายเหตุ: การอัปโหลดไฟล์จากเครื่องจะใช้ทดสอบได้เฉพาะบนเบราว์เซอร์เครื่องนี้เท่านั้น หากส่งลิงก์ให้ผู้อื่นเรียนออนไลน์ ให้นำไฟล์วิดีโอไปฝากโฮสต์/CDN แล้ววางลิงก์ .mp4 ด้านบนครับ
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span id="adminVideoStatus" class="text-xs text-emerald-700 font-medium"></span>
+            <button onclick="saveAdminVideoConfig()" class="utmb-btn-gold text-sm font-bold px-5 py-2 rounded-xl">
+              บันทึกวิดีโอและการตั้งค่า
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Quiz Manager -->
+        <div id="adminTabQuiz" class="hidden space-y-5">
+          <!-- Add / Edit Quiz Form -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="quizFormTitle" class="text-sm font-bold text-[#091338]">เพิ่มข้อสอบใหม่</h3>
+              <button id="cancelEditQuizBtn" onclick="resetQuizForm()" class="hidden text-xs text-slate-500 hover:text-[#091338] underline">ยกเลิกการแก้ไข</button>
+            </div>
+            <input type="hidden" id="editQuizId" value="" />
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">วินาทีที่เด้งถาม</label>
+                <input id="quizFormTime" type="number" min="1" placeholder="เช่น 30" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white" />
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-medium text-slate-600 mb-1">คำถาม</label>
+                <input id="quizFormQuestion" type="text" placeholder="พิมพ์คำถามที่ต้องการตรวจสอบ..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-medium text-slate-600">ตัวเลือกคำตอบ (ติ๊กเลือกข้อที่ถูกต้อง)</label>
+                <button type="button" onclick="addQuizOptionField()" class="text-xs text-[#091338] font-bold hover:underline">+ เพิ่มตัวเลือก</button>
+              </div>
+              <div id="quizFormOptions" class="space-y-2"></div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" onclick="saveQuizItem()" class="utmb-btn-gold text-xs font-bold px-4 py-2 rounded-lg">
+                บันทึกข้อสอบข้อนี้
+              </button>
+            </div>
+          </div>
+
+          <!-- Existing Quiz List -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#091338]">รายการข้อสอบทั้งหมด (<span id="adminQuizCount">0</span> ข้อ)</h3>
+              <button onclick="syncConfigToSheets()" class="bg-[#091338] hover:bg-[#13235c] text-[#D8BF6B] text-xs font-semibold px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                บันทึกขึ้น Google Sheets
+              </button>
+            </div>
+            <div id="adminQuizList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Backup Learner Data -->
+        <div id="adminTabBackup" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div class="text-xs text-slate-600">
+              แสดงข้อมูลสำรองในเครื่อง + ข้อมูลที่ดึงจาก Google Sheets (<strong id="backupCountText" class="text-[#091338]">0</strong> รายการ)
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="fetchRecordsFromSheets()" class="bg-[#091338] hover:bg-[#13235c] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-[#D8BF6B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                ดึงข้อมูลจาก Google Sheets
+              </button>
+              <button onclick="exportBackupCSV()" class="utmb-btn-gold text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export CSV (Excel)
+              </button>
+              <button onclick="exportBackupJSON()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Export JSON
+              </button>
+              <button onclick="clearLocalBackup()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-medium px-3 py-1.5 rounded-lg transition">
+                ล้างสำรองในเครื่อง
+              </button>
+            </div>
+          </div>
+
+          <p id="backupFetchStatus" class="hidden text-xs font-medium px-3 py-2 rounded-lg"></p>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-700 font-semibold">
+                <tr>
+                  <th class="px-3 py-2.5">วัน-เวลา</th>
+                  <th class="px-3 py-2.5">ชื่อ-นามสกุล</th>
+                  <th class="px-3 py-2.5">รหัส / หน่วยงาน</th>
+                  <th class="px-3 py-2.5">ความคืบหน้า</th>
+                  <th class="px-3 py-2.5">คะแนน</th>
+                  <th class="px-3 py-2.5">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="backupTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Login / Register Modal (ผู้เรียน & แอดมิน) -->
+  <div id="loginModal" class="fixed inset-0 bg-[#091338]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-[#091338]">
+      <!-- Top Brand Strip -->
+      <div class="utmb-topo-dark text-white px-6 py-5 text-center space-y-2 border-b-4 border-[#D8BF6B]">
+        <div class="inline-flex items-center gap-2">
+          <span class="font-display text-xs font-bold tracking-widest uppercase">CHIANG MAI THAILAND</span>
+          <span class="font-display bg-[#D8BF6B] text-[#091338] text-[10px] font-bold px-2 py-0.5 rounded uppercase">BY UTMB</span>
+          <span class="font-display bg-[#E86335] text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">MAJOR</span>
+        </div>
+        <h2 class="text-xl font-bold tracking-tight">ระบบอบรมออนไลน์</h2>
+        <p class="text-xs text-slate-300">เข้าสู่ระบบสำหรับผู้เรียน / ผู้ดูแลระบบ หรือลงทะเบียนผู้เรียนใหม่</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- Auth Tabs -->
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+          <button id="authTabLogin" type="button" onclick="switchAuthTab('login')" class="py-2 text-xs font-bold rounded-lg bg-white text-[#091338] shadow-sm transition flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            เข้าสู่ระบบ
+          </button>
+          <button id="authTabRegister" type="button" onclick="switchAuthTab('register')" class="py-2 text-xs font-medium rounded-lg text-slate-600 hover:text-[#091338] transition flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            ลงทะเบียนผู้เรียน
+          </button>
+        </div>
+
+        <p id="authError" class="hidden text-xs font-medium p-2.5 rounded-lg bg-rose-100 text-rose-700"></p>
+        <p id="authSuccess" class="hidden text-xs font-medium p-2.5 rounded-lg bg-emerald-100 text-emerald-800"></p>
+
+        <!-- Login Form (Learner & Admin) -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-[#091338] mb-1">ชื่อผู้ใช้ (Username)</label>
+            <input id="loginUsername" type="text" required placeholder="กรอกชื่อผู้ใช้ (หรือ admin)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#091338] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#091338] mb-1">รหัสผ่าน (Password)</label>
+            <input id="loginPassword" type="password" required placeholder="กรอกรหัสผ่าน" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#091338] text-sm" />
+          </div>
+          <button id="loginSubmitBtn" type="submit" class="w-full utmb-btn-gold font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            เข้าสู่ระบบ
+          </button>
+          <p class="text-[11px] text-slate-400 text-center">
+            ยังไม่มีบัญชีผู้เรียน? กดแท็บ <strong>ลงทะเบียนผู้เรียน</strong> ด้านบน<br>
+            ผู้ดูแลระบบ (Admin): <code class="bg-slate-100 px-1.5 py-0.5 rounded text-[#091338] font-semibold">admin</code> / <code class="bg-slate-100 px-1.5 py-0.5 rounded text-[#091338] font-semibold">admin1234</code>
+          </p>
+        </form>
+
+        <!-- Register Form (Learner) -->
+        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#091338] mb-1">ชื่อ-นามสกุล</label>
+            <input id="regName" type="text" required placeholder="เช่น น.ส. ปิยะพร สอนดี" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#091338] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#091338] mb-1">รหัสพนักงาน / หน่วยงาน</label>
+            <input id="regId" type="text" required placeholder="เช่น หน่วยบริการการแพทย์ฉุกเฉิน" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#091338] text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#091338] mb-1">ตั้งชื่อผู้ใช้ (Username)</label>
+            <input id="regUsername" type="text" required minlength="3" placeholder="เช่น piyaporn01" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#091338] text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-[#091338] mb-1">รหัสผ่าน</label>
+              <input id="regPassword" type="password" required minlength="4" placeholder="อย่างน้อย 4 ตัว" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#091338] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#091338] mb-1">ยืนยันรหัสผ่าน</label>
+              <input id="regConfirmPassword" type="password" required minlength="4" placeholder="กรอกอีกครั้ง" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#091338] text-sm" />
+            </div>
+          </div>
+          <button id="registerSubmitBtn" type="submit" class="w-full utmb-btn-gold font-bold py-2.5 rounded-xl text-sm">
+            ลงทะเบียนและเริ่มอบรม
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ⚙️ การตั้งค่าหลัก (แก้ไขแค่ 3 จุดนี้)
+    // =========================================================================
+
+    // [แก้ตรงนี้ 1] วางลิงก์ Google Apps Script Web App URL (ลงท้ายด้วย /exec)
+    let GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyQpubm0V4btZ6iLXLFOS3NV245AbRCf_IaNEDECg6bJk8URgV1_2WfDPfnr5_m5SozGA/exec";
+
+    // [แก้ตรงนี้ 2] ลิงก์ไฟล์วิดีโอ .mp4 (ตัวอย่างนี้ใช้คลิปสั้นทดสอบ 15 วินาที)
+    let VIDEO_URL = "https://www.w3schools.com/html/mov_bbb.mp4";
+
+    // [แก้ตรงนี้ 3] บัญชีผู้ดูแลระบบ (Admin Account)
+    const ADMIN_ACCOUNT = {
+      username: "admin",
+      password: "admin1234",
+      name: "ผู้ดูแลระบบ (Admin)"
+    };
+
+    // [แก้ตรงนี้ 4] กำหนดคำถามแทรกระหว่างคลิป (time คือหน่วยวินาที)
+    let QUIZ_CHECKPOINTS = [
+      {
+        id: 1,
+        time: 4, // เด้งถามตอนวินาทีที่ 4
+        question: "ข้อใดคือจุดประสงค์หลักของการห้ามกรอวิดีโอในการอบรมนี้?",
+        options: [
+          "เพื่อให้แน่ใจว่าผู้เรียนได้ดูเนื้อหาครบถ้วนจริง",
+          "เพื่อให้วิดีโอโหลดเร็วขึ้น",
+          "เพื่อประหยัดพื้นที่ในคอมพิวเตอร์"
+        ],
+        correctIndex: 0 // 0 = ตัวเลือกแรก, 1 = ตัวเลือกที่สอง
+      },
+      {
+        id: 2,
+        time: 8, // เด้งถามตอนวินาทีที่ 8
+        question: "หากผู้เรียนสลับหน้าต่างไปเปิดแท็บอื่น ระบบจะทำอย่างไร?",
+        options: [
+          "เร่งความเร็ววิดีโออัตโนมัติ",
+          "หยุดวิดีโอชั่วคราวอัตโนมัติ",
+          "ปิดหน้าเว็บทันที"
+        ],
+        correctIndex: 1
+      }
+    ];
+
+    // =========================================================================
+    // 🚀 ระบบทำงานหลัก (ไม่ต้องแก้ไขก็ได้)
+    // =========================================================================
+    const video = document.getElementById("trainingVideo");
+    const loginModal = document.getElementById("loginModal");
+    const quizModal = document.getElementById("quizModal");
+    const tabWarning = document.getElementById("tabWarning");
+    const skipToast = document.getElementById("skipToast");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const completeBtn = document.getElementById("completeBtn");
+
+    let userInfo = { name: "", id: "" };
+    let maxWatchedTime = 0;
+    let passedCheckpoints = new Set();
+    let activeCheckpoint = null;
+    let isVideoEnded = false;
+    let toastTimer = null;
+
+    let localObjectUrl = null;
+    let sheetRecordsCache = [];
+
+    // โหลดการตั้งค่าที่บันทึกไว้ + ซิงก์จาก Google Sheets (ถ้ามี)
+    initConfigAndVideo();
+
+    async function initConfigAndVideo() {
+      const savedScript = localStorage.getItem("training_script_url");
+      const savedVideo = localStorage.getItem("training_video_url");
+      const savedQuizzes = localStorage.getItem("training_quizzes");
+
+      if (savedScript) GOOGLE_SCRIPT_URL = savedScript;
+      if (savedVideo) VIDEO_URL = savedVideo;
+      if (savedQuizzes) {
+        try { QUIZ_CHECKPOINTS = JSON.parse(savedQuizzes); } catch (_) {}
+      }
+
+      applyVideoAndQuizzes();
+
+      // ดึง config ล่าสุดจาก Google Sheets (ถ้าตั้งค่า URL ไว้แล้ว)
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_WEB_APP_URL_HERE") {
+        try {
+          const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getConfig`);
+          const data = await res.json();
+          if (data.result === "success") {
+            if (data.videoUrl) {
+              VIDEO_URL = data.videoUrl;
+              localStorage.setItem("training_video_url", VIDEO_URL);
+            }
+            if (Array.isArray(data.quizzes) && data.quizzes.length > 0) {
+              QUIZ_CHECKPOINTS = data.quizzes;
+              localStorage.setItem("training_quizzes", JSON.stringify(QUIZ_CHECKPOINTS));
+            }
+            applyVideoAndQuizzes();
+          }
+        } catch (_) {}
+      }
+    }
+
+    function applyVideoAndQuizzes() {
+      if (!localObjectUrl) {
+        video.src = VIDEO_URL;
+      }
+      updateCheckpointCounter();
+      renderCheckpointMarkers();
+    }
+
+    let currentRole = null; // "learner" | "admin"
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("authError").classList.add("hidden");
+      document.getElementById("authSuccess").classList.add("hidden");
+
+      document.getElementById("authTabLogin").className = isLogin
+        ? "py-2 text-xs font-bold rounded-lg bg-white text-[#091338] shadow-sm transition flex items-center justify-center gap-1.5"
+        : "py-2 text-xs font-medium rounded-lg text-slate-600 hover:text-[#091338] transition flex items-center justify-center gap-1.5";
+      document.getElementById("authTabRegister").className = !isLogin
+        ? "py-2 text-xs font-bold rounded-lg bg-white text-[#091338] shadow-sm transition flex items-center justify-center gap-1.5"
+        : "py-2 text-xs font-medium rounded-lg text-slate-600 hover:text-[#091338] transition flex items-center justify-center gap-1.5";
+    }
+
+    const ICON_SUCCESS = `<svg class="w-4 h-4 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>`;
+    const ICON_ERROR = `<svg class="w-4 h-4 shrink-0 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+    const ICON_WARN = `<svg class="w-4 h-4 shrink-0 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+    const ICON_WAIT = `<svg class="w-4 h-4 shrink-0 text-[#091338] animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
+
+    function setStatusBanner(el, iconSvg, text, classes) {
+      el.className = classes;
+      el.innerHTML = `<span class="inline-flex items-center gap-2">${iconSvg}<span>${escapeHtml(text)}</span></span>`;
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById("authError");
+      setStatusBanner(el, ICON_ERROR, msg, "text-xs font-medium p-2.5 rounded-lg bg-rose-100 text-rose-700 block");
+      document.getElementById("authSuccess").classList.add("hidden");
+    }
+
+    async function hashPassword(pw) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      return btoa(unescape(encodeURIComponent(pw)));
+    }
+
+    function getLocalUsers() {
+      try {
+        return JSON.parse(localStorage.getItem("training_users") || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function completeAuthSession(name, id, role) {
+      currentRole = role;
+      userInfo = { name, id };
+      document.getElementById("displayUserName").textContent = `${userInfo.name} (${userInfo.id})`;
+      document.getElementById("userBadge").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      loginModal.classList.add("hidden");
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const id = document.getElementById("regId").value.trim();
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirmPw = document.getElementById("regConfirmPassword").value;
+
+      if (password !== confirmPw) {
+        return showAuthError("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน");
+      }
+      if (username.toLowerCase() === ADMIN_ACCOUNT.username.toLowerCase()) {
+        return showAuthError("ไม่สามารถใช้ชื่อผู้ใช้นี้ได้");
+      }
+
+      const users = getLocalUsers();
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        return showAuthError("ชื่อผู้ใช้นี้ถูกลงทะเบียนไว้แล้ว กรุณาเข้าสู่ระบบ");
+      }
+
+      const btn = document.getElementById("registerSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "กำลังลงทะเบียน...";
+
+      const passwordHash = await hashPassword(password);
+      const newUser = { username, passwordHash, name, id, role: "learner" };
+      users.push(newUser);
+      localStorage.setItem("training_users", JSON.stringify(users));
+
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_WEB_APP_URL_HERE") {
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "registerUser", username, passwordHash, name, id })
+          });
+        } catch (_) {}
+      }
+
+      btn.disabled = false;
+      btn.textContent = "ลงทะเบียนและเริ่มอบรม";
+      completeAuthSession(name, id, "learner");
+      video.play().catch(() => {});
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      // 1. ตรวจสอบบัญชีผู้ดูแลระบบ (Admin Account)
+      if (username === ADMIN_ACCOUNT.username && password === ADMIN_ACCOUNT.password) {
+        completeAuthSession(ADMIN_ACCOUNT.name, "ADMIN", "admin");
+        openAdminModal();
+        return;
+      }
+
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "กำลังตรวจสอบ...";
+
+      const passwordHash = await hashPassword(password);
+
+      // 2. ตรวจสอบบัญชีผู้เรียนในเครื่อง (localStorage)
+      const localMatch = getLocalUsers().find(
+        u => u.username.toLowerCase() === username.toLowerCase() && u.passwordHash === passwordHash
+      );
+      if (localMatch) {
+        btn.disabled = false;
+        btn.textContent = "เข้าสู่ระบบ";
+        completeAuthSession(localMatch.name, localMatch.id, "learner");
+        video.play().catch(() => {});
+        return;
+      }
+
+      // 3. ตรวจสอบจาก Google Sheets (กรณีลงทะเบียนจากเครื่องอื่น)
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_WEB_APP_URL_HERE") {
+        try {
+          const res = await fetch(
+            `${GOOGLE_SCRIPT_URL}?action=loginUser&username=${encodeURIComponent(username)}&passwordHash=${encodeURIComponent(passwordHash)}`
+          );
+          const data = await res.json();
+          if (data.result === "success" && data.user) {
+            const users = getLocalUsers();
+            users.push({ username: data.user.username, passwordHash, name: data.user.name, id: data.user.id, role: "learner" });
+            localStorage.setItem("training_users", JSON.stringify(users));
+
+            btn.disabled = false;
+            btn.textContent = "เข้าสู่ระบบ";
+            completeAuthSession(data.user.name, data.user.id, "learner");
+            video.play().catch(() => {});
+            return;
+          }
+        } catch (_) {}
+      }
+
+      btn.disabled = false;
+      btn.textContent = "เข้าสู่ระบบ";
+      showAuthError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+    }
+
+    function logout() {
+      if (!video.paused) video.pause();
+      currentRole = null;
+      userInfo = { name: "", id: "" };
+      document.getElementById("userBadge").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      closeAdminModal();
+      document.getElementById("loginForm").reset();
+      document.getElementById("registerForm").reset();
+      switchAuthTab("login");
+      loginModal.classList.remove("hidden");
+    }
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return "00:00";
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function showSkipToast() {
+      skipToast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => skipToast.classList.add("hidden"), 2000);
+    }
+
+    function togglePlay() {
+      if (!quizModal.classList.contains("hidden")) return;
+      if (video.paused) video.play();
+      else video.pause();
+    }
+
+    function rewind10() {
+      video.currentTime = Math.max(0, video.currentTime - 10);
+    }
+
+    video.addEventListener("play", () => {
+      playPauseBtn.innerHTML = `<svg class="w-4 h-4 text-[#D8BF6B]" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> หยุดชั่วคราว`;
+    });
+    video.addEventListener("pause", () => {
+      playPauseBtn.innerHTML = `<svg class="w-4 h-4 text-[#D8BF6B]" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> เล่น`;
+    });
+
+    // วาดจุด Checkpoint บนแถบเวลาเมื่อโหลดความยาวคลิปเสร็จ
+    video.addEventListener("loadedmetadata", () => {
+      document.getElementById("durationText").textContent = formatTime(video.duration);
+      renderCheckpointMarkers();
+    });
+
+    function renderCheckpointMarkers() {
+      const container = document.getElementById("checkpointMarkers");
+      container.innerHTML = "";
+      if (!video.duration) return;
+
+      QUIZ_CHECKPOINTS.forEach(cp => {
+        const percent = (cp.time / video.duration) * 100;
+        const marker = document.createElement("div");
+        const done = passedCheckpoints.has(cp.id);
+        marker.className = `absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full border-2 border-white shadow ${done ? "bg-emerald-500" : "bg-amber-500"}`;
+        marker.style.left = `${percent}%`;
+        container.appendChild(marker);
+      });
+    }
+
+    // ล็อกความเร็ววิดีโอที่ 1.0x เสมอ
+    video.addEventListener("ratechange", () => {
+      if (video.playbackRate !== 1) video.playbackRate = 1;
+    });
+
+    // ปิดคลิกขวาบนวิดีโอ (ป้องกันเมนู Show all controls)
+    video.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    // ป้องกันการกดปุ่มคีย์บอร์ดเพื่อกรอไปข้างหน้า
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (["ArrowRight", "End", "PageUp", "MediaTrackNext"].includes(e.key) || e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        showSkipToast();
+      }
+    });
+
+    // ป้องกันการกรอไปข้างหน้า (ดักทั้ง seeking และ seeked)
+    function enforceNoForwardSeek() {
+      if (video.currentTime > maxWatchedTime + 0.1) {
+        video.currentTime = maxWatchedTime;
+        showSkipToast();
+      }
+    }
+    video.addEventListener("seeking", enforceNoForwardSeek);
+    video.addEventListener("seeked", enforceNoForwardSeek);
+
+    // คลิกแถบเวลาเพื่อย้อนกลับได้เท่านั้น
+    document.getElementById("progressContainer").addEventListener("click", (e) => {
+      if (!video.duration || !quizModal.classList.contains("hidden")) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickPos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const targetTime = clickPos * video.duration;
+      if (targetTime <= maxWatchedTime) {
+        video.currentTime = targetTime;
+      } else {
+        showSkipToast();
+      }
+    });
+
+    // ตรวจจับเวลาปัจจุบัน และเด้งคำถาม Checkpoint
+    video.addEventListener("timeupdate", () => {
+      // ป้องกันการกระโดดข้ามเวลาผิดปกติ (เช่น กรอผ่าน DevTools หรือ native controls)
+      if (!video.paused && !video.seeking) {
+        if (video.currentTime > maxWatchedTime + 1.2) {
+          video.currentTime = maxWatchedTime;
+          showSkipToast();
+          return;
+        }
+        if (video.currentTime > maxWatchedTime) {
+          maxWatchedTime = video.currentTime;
+        }
+      }
+
+      document.getElementById("currentTimeText").textContent = formatTime(video.currentTime);
+      if (video.duration) {
+        const currentPct = (video.currentTime / video.duration) * 100;
+        const watchedPct = Math.min(100, Math.round((maxWatchedTime / video.duration) * 100));
+        document.getElementById("currentBar").style.width = `${currentPct}%`;
+        document.getElementById("watchedBar").style.width = `${(maxWatchedTime / video.duration) * 100}%`;
+        document.getElementById("displayProgress").textContent = `${watchedPct}%`;
+      }
+
+      // เช็กว่าถึงจุดคำถามที่ยังไม่ผ่านหรือยัง
+      const dueQuiz = QUIZ_CHECKPOINTS.find(cp => !passedCheckpoints.has(cp.id) && video.currentTime >= cp.time);
+      if (dueQuiz && !activeCheckpoint) {
+        openQuizModal(dueQuiz);
+      }
+
+      checkCompletionReady();
+    });
+
+    video.addEventListener("ended", () => {
+      isVideoEnded = true;
+      maxWatchedTime = video.duration;
+      document.getElementById("displayProgress").textContent = "100%";
+      document.getElementById("watchedBar").style.width = "100%";
+      checkCompletionReady();
+    });
+
+    // ตรวจจับการสลับแท็บ / ย่อหน้าจอ
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && !video.paused && loginModal.classList.contains("hidden") && quizModal.classList.contains("hidden")) {
+        video.pause();
+        tabWarning.classList.remove("hidden");
+      }
+    });
+
+    function dismissTabWarning() {
+      tabWarning.classList.add("hidden");
+      if (quizModal.classList.contains("hidden")) video.play();
+    }
+
+    // แสดงหน้าต่างคำถาม
+    function openQuizModal(cp) {
+      activeCheckpoint = cp;
+      video.pause();
+      document.getElementById("quizTimeLabel").textContent = `วินาทีที่ ${cp.time}`;
+      document.getElementById("quizQuestion").textContent = cp.question;
+      const feedback = document.getElementById("quizFeedback");
+      feedback.classList.add("hidden");
+
+      const optionsDiv = document.getElementById("quizOptions");
+      optionsDiv.innerHTML = "";
+      cp.options.forEach((opt, idx) => {
+        optionsDiv.innerHTML += `
+          <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+            <input type="radio" name="quizOption" value="${idx}" class="w-4 h-4 text-blue-700 focus:ring-blue-600">
+            <span class="text-sm text-slate-700">${opt}</span>
+          </label>
+        `;
+      });
+
+      quizModal.classList.remove("hidden");
+    }
+
+    function checkQuizAnswer() {
+      const selected = document.querySelector('input[name="quizOption"]:checked');
+      const feedback = document.getElementById("quizFeedback");
+
+      if (!selected) {
+        feedback.textContent = "กรุณาเลือกคำตอบก่อนกดส่งค่ะ";
+        feedback.className = "text-sm font-medium p-2.5 rounded-lg bg-amber-100 text-amber-800 block";
+        return;
+      }
+
+      if (parseInt(selected.value) === activeCheckpoint.correctIndex) {
+        passedCheckpoints.add(activeCheckpoint.id);
+        activeCheckpoint = null;
+        quizModal.classList.add("hidden");
+        updateCheckpointCounter();
+        renderCheckpointMarkers();
+        checkCompletionReady();
+        video.play();
+      } else {
+        setStatusBanner(feedback, ICON_ERROR, "คำตอบยังไม่ถูกต้อง กรุณาลองเลือกใหม่อีกครั้งค่ะ", "text-sm font-medium p-2.5 rounded-lg bg-rose-100 text-rose-700 block");
+      }
+    }
+
+    function updateCheckpointCounter() {
+      document.getElementById("checkpointStatus").textContent = `${passedCheckpoints.size}/${QUIZ_CHECKPOINTS.length}`;
+    }
+
+    function checkCompletionReady() {
+      const allPassed = passedCheckpoints.size === QUIZ_CHECKPOINTS.length;
+      if (isVideoEnded && allPassed) {
+        completeBtn.disabled = false;
+        completeBtn.className = "w-full md:w-auto px-6 py-2.5 rounded-xl font-bold text-sm utmb-btn-gold cursor-pointer";
+        document.getElementById("completionDesc").textContent = "คุณรับชมวิดีโอและตอบคำถามครบถ้วนแล้ว กดปุ่มเพื่อบันทึกผลได้เลยค่ะ";
+      }
+    }
+
+    async function handleFinalSubmit() {
+      completeBtn.disabled = true;
+      completeBtn.textContent = "กำลังบันทึกข้อมูล...";
+
+      const payload = {
+        name: userInfo.name,
+        id: userInfo.id,
+        progress: "100%",
+        score: `${passedCheckpoints.size}/${QUIZ_CHECKPOINTS.length}`,
+        status: "ผ่านการอบรม"
+      };
+
+      console.log("ข้อมูลที่ส่งไปยัง Google Sheets:", payload);
+
+      // บันทึกสำรองลง localStorage ในเครื่องด้วยเสมอ
+      const localBackups = getLocalBackups();
+      localBackups.unshift({
+        timestamp: new Date().toLocaleString("th-TH"),
+        ...payload
+      });
+      localStorage.setItem("training_records_backup", JSON.stringify(localBackups));
+
+      try {
+        if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_WEB_APP_URL_HERE") {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        }
+        document.getElementById("completionCard").classList.add("hidden");
+        document.getElementById("successCard").classList.remove("hidden");
+        document.getElementById("summaryDetail").textContent =
+          `ผู้เรียน: ${payload.name} (${payload.id}) | คะแนนคำถาม: ${payload.score} | สถานะ: ${payload.status}`;
+      } catch (err) {
+        alert("เกิดข้อผิดพลาดในการส่งข้อมูล: " + err.message);
+        completeBtn.disabled = false;
+        completeBtn.textContent = "บันทึกผลการอบรม";
+      }
+    }
+
+    // =========================================================================
+    // ⚙️ ระบบหน้าต่างผู้ดูแลระบบ (Admin Panel)
+    // =========================================================================
+    const adminModal = document.getElementById("adminModal");
+
+    function openAdminAuth() {
+      if (!video.paused) video.pause();
+      if (currentRole === "admin") {
+        openAdminModal();
+        return;
+      }
+      // เปิดหน้า Login เพื่อให้เข้าสู่ระบบด้วยบัญชี Admin
+      switchAuthTab("login");
+      showAuthError("กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบ (Admin)");
+      loginModal.classList.remove("hidden");
+      document.getElementById("loginUsername").focus();
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminScriptUrl").value = GOOGLE_SCRIPT_URL === "YOUR_WEB_APP_URL_HERE" ? "" : GOOGLE_SCRIPT_URL;
+      document.getElementById("adminVideoUrl").value = VIDEO_URL;
+      document.getElementById("adminVideoStatus").textContent = "";
+      resetQuizForm();
+      renderAdminQuizList();
+      renderBackupTable();
+      switchAdminTab("video");
+      adminModal.classList.remove("hidden");
+    }
+
+    function closeAdminModal() {
+      adminModal.classList.add("hidden");
+    }
+
+    function switchAdminTab(tab) {
+      const tabs = ["video", "quiz", "backup"];
+      tabs.forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(`adminTab${cap}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`tabBtn${cap}`);
+        if (t === tab) {
+          btn.className = "px-4 py-2 text-xs md:text-sm font-bold rounded-t-lg border-b-2 border-[#091338] text-[#091338] bg-white flex items-center gap-1.5";
+        } else {
+          btn.className = "px-4 py-2 text-xs md:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-slate-500 hover:text-[#091338] flex items-center gap-1.5";
+        }
+      });
+    }
+
+    function handleLocalVideoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (localObjectUrl) URL.revokeObjectURL(localObjectUrl);
+      localObjectUrl = URL.createObjectURL(file);
+      video.src = localObjectUrl;
+      maxWatchedTime = 0;
+      isVideoEnded = false;
+      setStatusBanner(document.getElementById("adminVideoStatus"), ICON_SUCCESS, `โหลดไฟล์ "${file.name}" สำหรับทดสอบเรียบร้อย`, "text-xs text-emerald-700 font-medium");
+    }
+
+    async function saveAdminVideoConfig() {
+      const newScriptUrl = document.getElementById("adminScriptUrl").value.trim();
+      const newVideoUrl = document.getElementById("adminVideoUrl").value.trim();
+
+      if (newScriptUrl) {
+        GOOGLE_SCRIPT_URL = newScriptUrl;
+        localStorage.setItem("training_script_url", GOOGLE_SCRIPT_URL);
+      }
+      if (newVideoUrl) {
+        localObjectUrl = null;
+        VIDEO_URL = newVideoUrl;
+        localStorage.setItem("training_video_url", VIDEO_URL);
+        video.src = VIDEO_URL;
+        maxWatchedTime = 0;
+        isVideoEnded = false;
+      }
+
+      await syncConfigToSheets(true);
+      setStatusBanner(document.getElementById("adminVideoStatus"), ICON_SUCCESS, "บันทึกการตั้งค่าเรียบร้อยแล้ว!", "text-xs text-emerald-700 font-medium");
+    }
+
+    async function syncConfigToSheets(silent = false) {
+      localStorage.setItem("training_quizzes", JSON.stringify(QUIZ_CHECKPOINTS));
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === "YOUR_WEB_APP_URL_HERE") {
+        if (!silent) alert("บันทึกข้อสอบลงในเครื่องเรียบร้อย (ยังไม่ได้ตั้งค่า Google Script URL)");
+        return;
+      }
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "saveConfig",
+            videoUrl: VIDEO_URL,
+            quizzes: QUIZ_CHECKPOINTS
+          })
+        });
+        if (!silent) alert("☁️ บันทึกวิดีโอและชุดข้อสอบขึ้น Google Sheets เรียบร้อยแล้ว!");
+      } catch (err) {
+        if (!silent) alert("เกิดข้อผิดพลาดในการซิงก์: " + err.message);
+      }
+    }
+
+    // --- จัดการข้อสอบ ---
+    function resetQuizForm() {
+      document.getElementById("editQuizId").value = "";
+      document.getElementById("quizFormTitle").textContent = "เพิ่มข้อสอบใหม่";
+      document.getElementById("cancelEditQuizBtn").classList.add("hidden");
+      document.getElementById("quizFormTime").value = "";
+      document.getElementById("quizFormQuestion").value = "";
+      const container = document.getElementById("quizFormOptions");
+      container.innerHTML = "";
+      addQuizOptionField("", true);
+      addQuizOptionField("", false);
+      addQuizOptionField("", false);
+    }
+
+    function addQuizOptionField(value = "", isCorrect = false) {
+      const container = document.getElementById("quizFormOptions");
+      const idx = container.children.length;
+      const row = document.createElement("div");
+      row.className = "flex items-center gap-2";
+      row.innerHTML = `
+        <input type="radio" name="adminCorrectOpt" value="${idx}" ${isCorrect ? "checked" : ""} title="เลือกเป็นคำตอบที่ถูก" class="w-4 h-4 text-blue-700" />
+        <input type="text" value="${escapeHtml(value)}" placeholder="ตัวเลือกที่ ${idx + 1}" class="admin-opt-input flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white" />
+        <button type="button" onclick="this.parentElement.remove(); reindexAdminOptions();" class="text-rose-500 hover:text-rose-700 text-xs px-2">ลบ</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function reindexAdminOptions() {
+      const rows = document.querySelectorAll("#quizFormOptions > div");
+      rows.forEach((row, i) => {
+        row.querySelector('input[type="radio"]').value = i;
+        row.querySelector('.admin-opt-input').placeholder = `ตัวเลือกที่ ${i + 1}`;
+      });
+    }
+
+    function saveQuizItem() {
+      const time = parseInt(document.getElementById("quizFormTime").value, 10);
+      const question = document.getElementById("quizFormQuestion").value.trim();
+      const optInputs = Array.from(document.querySelectorAll(".admin-opt-input"));
+      const options = optInputs.map(inp => inp.value.trim()).filter(Boolean);
+      const checkedRadio = document.querySelector('input[name="adminCorrectOpt"]:checked');
+      const correctIndex = checkedRadio ? parseInt(checkedRadio.value, 10) : 0;
+
+      if (!time || time < 1 || !question || options.length < 2) {
+        alert("กรุณากรอกวินาที คำถาม และตัวเลือกอย่างน้อย 2 ข้อครับ");
+        return;
+      }
+      if (correctIndex >= options.length) {
+        alert("กรุณาเลือกคำตอบที่ถูกต้องให้ตรงกับตัวเลือกที่มีครับ");
+        return;
+      }
+
+      const editId = document.getElementById("editQuizId").value;
+      if (editId) {
+        const idx = QUIZ_CHECKPOINTS.findIndex(q => q.id === parseInt(editId, 10));
+        if (idx !== -1) {
+          QUIZ_CHECKPOINTS[idx] = { id: parseInt(editId, 10), time, question, options, correctIndex };
+        }
+      } else {
+        const newId = QUIZ_CHECKPOINTS.length ? Math.max(...QUIZ_CHECKPOINTS.map(q => q.id)) + 1 : 1;
+        QUIZ_CHECKPOINTS.push({ id: newId, time, question, options, correctIndex });
+      }
+
+      QUIZ_CHECKPOINTS.sort((a, b) => a.time - b.time);
+      localStorage.setItem("training_quizzes", JSON.stringify(QUIZ_CHECKPOINTS));
+      passedCheckpoints.clear();
+      updateCheckpointCounter();
+      renderCheckpointMarkers();
+      renderAdminQuizList();
+      resetQuizForm();
+    }
+
+    function editQuizItem(id) {
+      const q = QUIZ_CHECKPOINTS.find(item => item.id === id);
+      if (!q) return;
+      document.getElementById("editQuizId").value = q.id;
+      document.getElementById("quizFormTitle").textContent = `แก้ไขข้อสอบ (วินาทีที่ ${q.time})`;
+      document.getElementById("cancelEditQuizBtn").classList.remove("hidden");
+      document.getElementById("quizFormTime").value = q.time;
+      document.getElementById("quizFormQuestion").value = q.question;
+      const container = document.getElementById("quizFormOptions");
+      container.innerHTML = "";
+      q.options.forEach((opt, idx) => addQuizOptionField(opt, idx === q.correctIndex));
+    }
+
+    function deleteQuizItem(id) {
+      if (!confirm("ต้องการลบข้อสอบข้อนี้ใช่หรือไม่?")) return;
+      QUIZ_CHECKPOINTS = QUIZ_CHECKPOINTS.filter(q => q.id !== id);
+      localStorage.setItem("training_quizzes", JSON.stringify(QUIZ_CHECKPOINTS));
+      passedCheckpoints.delete(id);
+      updateCheckpointCounter();
+      renderCheckpointMarkers();
+      renderAdminQuizList();
+    }
+
+    function renderAdminQuizList() {
+      const list = document.getElementById("adminQuizList");
+      document.getElementById("adminQuizCount").textContent = QUIZ_CHECKPOINTS.length;
+      if (!QUIZ_CHECKPOINTS.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีข้อสอบ</p>`;
+        return;
+      }
+      list.innerHTML = QUIZ_CHECKPOINTS.map(q => `
+        <div class="p-3 border border-slate-200 rounded-xl bg-white flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="bg-amber-100 text-amber-800 text-[11px] font-semibold px-2 py-0.5 rounded-full">วินาทีที่ ${q.time}</span>
+              <span class="text-sm font-semibold text-slate-800">${escapeHtml(q.question)}</span>
+            </div>
+            <p class="text-xs text-emerald-700">คำตอบที่ถูก: ${escapeHtml(q.options[q.correctIndex] || "")}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="editQuizItem(${q.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs px-2.5 py-1 rounded-lg">แก้ไข</button>
+            <button onclick="deleteQuizItem(${q.id})" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs px-2.5 py-1 rounded-lg">ลบ</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // --- Backup ข้อมูลผู้เรียน ---
+    function getLocalBackups() {
+      try {
+        return JSON.parse(localStorage.getItem("training_records_backup") || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function getCombinedBackups() {
+      const local = getLocalBackups();
+      const map = new Map();
+      [...sheetRecordsCache, ...local].forEach(r => {
+        const key = `${r.name}|${r.id}|${r.score}|${r.timestamp}`;
+        if (!map.has(key)) map.set(key, r);
+      });
+      return Array.from(map.values());
+    }
+
+    async function fetchRecordsFromSheets() {
+      const statusEl = document.getElementById("backupFetchStatus");
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === "YOUR_WEB_APP_URL_HERE") {
+        setStatusBanner(statusEl, ICON_WARN, "กรุณาตั้งค่า Google Apps Script URL ในแท็บ 'วิดีโอ & ลิงก์ระบบ' ก่อนดึงข้อมูล", "text-xs font-medium px-3 py-2 rounded-lg bg-amber-100 text-amber-800 block");
+        return;
+      }
+      setStatusBanner(statusEl, ICON_WAIT, "กำลังดึงข้อมูลจาก Google Sheets...", "text-xs font-medium px-3 py-2 rounded-lg bg-slate-100 text-[#091338] block");
+      try {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getRecords`);
+        const data = await res.json();
+        if (data.result === "success") {
+          sheetRecordsCache = data.records || [];
+          renderBackupTable();
+          setStatusBanner(statusEl, ICON_SUCCESS, `ดึงข้อมูลจาก Google Sheets สำเร็จ (${sheetRecordsCache.length} รายการ)`, "text-xs font-medium px-3 py-2 rounded-lg bg-emerald-100 text-emerald-800 block");
+        } else {
+          throw new Error(data.message || "ไม่สามารถอ่านข้อมูลได้");
+        }
+      } catch (err) {
+        setStatusBanner(statusEl, ICON_ERROR, "ดึงข้อมูลไม่สำเร็จ: " + err.message, "text-xs font-medium px-3 py-2 rounded-lg bg-rose-100 text-rose-700 block");
+      }
+    }
+
+    function renderBackupTable() {
+      const records = getCombinedBackups();
+      document.getElementById("backupCountText").textContent = records.length;
+      const tbody = document.getElementById("backupTableBody");
+      if (!records.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">ยังไม่มีข้อมูลผู้เรียน</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = records.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 text-slate-500 whitespace-nowrap">${escapeHtml(r.timestamp || "-")}</td>
+          <td class="px-3 py-2 font-medium text-slate-800">${escapeHtml(r.name)}</td>
+          <td class="px-3 py-2 text-slate-600">${escapeHtml(r.id)}</td>
+          <td class="px-3 py-2 text-blue-700 font-semibold">${escapeHtml(r.progress)}</td>
+          <td class="px-3 py-2">${escapeHtml(r.score)}</td>
+          <td class="px-3 py-2"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[11px] font-medium">${escapeHtml(r.status)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function exportBackupCSV() {
+      const records = getCombinedBackups();
+      if (!records.length) return alert("ยังไม่มีข้อมูลสำหรับ Export ครับ");
+      const headers = ["วัน-เวลา", "ชื่อ-นามสกุล", "รหัสพนักงาน / หน่วยงาน", "ความคืบหน้า", "คะแนน", "สถานะ"];
+      const csvRows = [
+        headers.join(","),
+        ...records.map(r => [r.timestamp, r.name, r.id, r.progress, r.score, r.status]
+          .map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","))
+      ];
+      // ใส่ UTF-8 BOM เพื่อให้เปิดภาษาไทยใน Excel ได้ถูกต้อง
+      const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      downloadBlob(blob, `training-backup-${new Date().toISOString().slice(0, 10)}.csv`);
+    }
+
+    function exportBackupJSON() {
+      const records = getCombinedBackups();
+      if (!records.length) return alert("ยังไม่มีข้อมูลสำหรับ Export ครับ");
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      downloadBlob(blob, `training-backup-${new Date().toISOString().slice(0, 10)}.json`);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearLocalBackup() {
+      if (!confirm("ต้องการล้างข้อมูลสำรองในเครื่องใช่หรือไม่? (ข้อมูลใน Google Sheets จะไม่ถูกลบ)")) return;
+      localStorage.removeItem("training_records_backup");
+      renderBackupTable();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+  </script>
+</body>
+</html>
