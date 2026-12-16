@@ -154,13 +154,26 @@
         </button>
       </div>
 
-      <!-- Success Summary Card (Hidden initially) -->
-      <div id="successCard" class="hidden utmb-topo-dark text-white border-2 border-[#D8BF6B] rounded-2xl p-6 text-center space-y-2.5 shadow-lg">
-        <div class="w-12 h-12 rounded-full bg-[#D8BF6B] text-[#091338] mx-auto flex items-center justify-center">
-          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <!-- Success Summary & e-Certificate Card (Hidden initially) -->
+      <div id="successCard" class="hidden utmb-topo-dark text-white border-2 border-[#D8BF6B] rounded-2xl p-6 text-center space-y-4 shadow-lg">
+        <div class="space-y-2">
+          <div class="w-12 h-12 rounded-full bg-[#D8BF6B] text-[#091338] mx-auto flex items-center justify-center">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-[#D8BF6B]">บันทึกผลการอบรมเรียบร้อยแล้ว!</h3>
+          <p id="summaryDetail" class="text-sm text-slate-200"></p>
         </div>
-        <h3 class="text-lg font-bold text-[#D8BF6B]">บันทึกผลการอบรมเรียบร้อยแล้ว!</h3>
-        <p id="summaryDetail" class="text-sm text-slate-200"></p>
+
+        <!-- Canvas แสดงตัวอย่างใบ e-Certificate -->
+        <div class="pt-2 space-y-3">
+          <canvas id="certCanvas" width="1600" height="1131" class="w-full max-w-xl mx-auto rounded-xl shadow-2xl border-2 border-[#D8BF6B] bg-white"></canvas>
+          <div>
+            <button onclick="downloadCertificate()" class="utmb-btn-gold font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2 text-sm">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              ดาวน์โหลดใบประกาศนียบัตร (e-Certificate)
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -595,7 +608,11 @@
     // [แก้ตรงนี้ 2] ลิงก์ไฟล์วิดีโอ .mp4 (ตัวอย่างนี้ใช้คลิปสั้นทดสอบ 15 วินาที)
     let VIDEO_URL = "https://www.w3schools.com/html/mov_bbb.mp4";
 
-    // [แก้ตรงนี้ 3] บัญชีผู้ดูแลระบบ (Admin Account)
+    // [แก้ตรงนี้ 3] วันที่-เดือน-ปี ค.ศ. ของงาน UTMB ปีนั้นๆ (รูปแบบ DDMMYYYY)
+    // ตัวอย่าง: "10122026" -> รหัสใบประกาศจะเป็น UTMB-10122026-001, UTMB-10122026-002 ...
+    const UTMB_EVENT_DATE_CODE = "10122026";
+
+    // [แก้ตรงนี้ 4] บัญชีผู้ดูแลระบบ (Admin Account)
     const ADMIN_ACCOUNT = {
       username: "admin",
       password: "admin1234",
@@ -680,6 +697,7 @@
     let completedLessons = new Set();
     let lessonStates = {};
     let isCourseSubmitted = false;
+    let generatedCertId = "";
     let pendingResumeTime = null;
     let lastLocalSaveAt = 0;
     let maxWatchedTime = 0;
@@ -760,6 +778,7 @@
         });
       }
       if (data.submitted) isCourseSubmitted = true;
+      if (data.certId) generatedCertId = data.certId;
     }
 
     function loadUserProgress() {
@@ -812,7 +831,8 @@
       const progressData = {
         completedLessons: Array.from(completedLessons),
         lessonStates,
-        submitted: isCourseSubmitted
+        submitted: isCourseSubmitted,
+        certId: generatedCertId
       };
       localStorage.setItem(`training_progress_${key}`, JSON.stringify(progressData));
 
@@ -1354,8 +1374,10 @@
         document.getElementById("completionCard").classList.add("hidden");
         document.getElementById("successCard").classList.remove("hidden");
         const totalQuizzes = LESSONS.reduce((sum, l) => sum + (l.quizzes ? l.quizzes.length : 0), 0);
+        const certIdToShow = generatedCertId || `UTMB-${UTMB_EVENT_DATE_CODE}-001`;
+        generateCertificate(userInfo.name, userInfo.id, certIdToShow);
         document.getElementById("summaryDetail").textContent =
-          `ผู้เรียน: ${userInfo.name} (${userInfo.id}) | คะแนนคำถาม: ${totalQuizzes}/${totalQuizzes} | สถานะ: ผ่านการอบรม`;
+          `ผู้เรียน: ${userInfo.name} (${userInfo.id}) | คะแนนคำถาม: ${totalQuizzes}/${totalQuizzes} | รหัสใบประกาศ: ${certIdToShow}`;
         return;
       }
 
@@ -1376,7 +1398,7 @@
 
     async function handleFinalSubmit() {
       completeBtn.disabled = true;
-      completeBtn.textContent = "กำลังบันทึกข้อมูล...";
+      completeBtn.textContent = "กำลังบันทึกข้อมูลและออกเลขใบประกาศ...";
 
       const totalQuizzes = LESSONS.reduce((sum, l) => sum + (l.quizzes ? l.quizzes.length : 0), 0);
 
@@ -1385,39 +1407,155 @@
         id: userInfo.id,
         progress: "100%",
         score: `${totalQuizzes}/${totalQuizzes}`,
-        status: "ผ่านการอบรม"
+        status: "ผ่านการอบรม",
+        eventDateCode: UTMB_EVENT_DATE_CODE
       };
 
       console.log("ข้อมูลที่ส่งไปยัง Google Sheets:", payload);
 
-      // บันทึกสำรองลง localStorage ในเครื่องด้วยเสมอ
-      const localBackups = getLocalBackups();
-      localBackups.unshift({
-        timestamp: new Date().toLocaleString("th-TH"),
-        ...payload
-      });
-      localStorage.setItem("training_records_backup", JSON.stringify(localBackups));
-
       try {
+        let sequenceText = "";
         if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_WEB_APP_URL_HERE") {
-          await fetch(GOOGLE_SCRIPT_URL, {
+          // ส่งแบบ text/plain เพื่อหลีกเลี่ยง CORS preflight และรับค่าเลขลำดับกลับมาได้จริง
+          const response = await fetch(GOOGLE_SCRIPT_URL, {
             method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload)
           });
+          const resData = await response.json();
+          if (resData.result === "success") {
+            generatedCertId = resData.certId;
+            sequenceText = ` (ผู้ผ่านการอบรมลำดับที่ ${resData.sequence})`;
+          } else {
+            throw new Error(resData.message || "ไม่สามารถออกรหัสใบประกาศได้");
+          }
+        } else {
+          generatedCertId = `UTMB-${UTMB_EVENT_DATE_CODE}-001`;
+          sequenceText = " (โหมดทดสอบ: ลำดับที่ 1)";
         }
+
+        // บันทึกสำรองลง localStorage ในเครื่องด้วยเสมอ
+        const localBackups = getLocalBackups();
+        localBackups.unshift({
+          timestamp: new Date().toLocaleString("th-TH"),
+          ...payload,
+          certId: generatedCertId
+        });
+        localStorage.setItem("training_records_backup", JSON.stringify(localBackups));
+
         isCourseSubmitted = true;
         saveUserProgress(true);
+        generateCertificate(userInfo.name, userInfo.id, generatedCertId);
+
         document.getElementById("completionCard").classList.add("hidden");
         document.getElementById("successCard").classList.remove("hidden");
         document.getElementById("summaryDetail").textContent =
-          `ผู้เรียน: ${payload.name} (${payload.id}) | คะแนนคำถาม: ${payload.score} | สถานะ: ${payload.status}`;
+          `ผู้เรียน: ${payload.name} (${payload.id}) | คะแนนคำถาม: ${payload.score} | รหัสใบประกาศ: ${generatedCertId}${sequenceText}`;
       } catch (err) {
         alert("เกิดข้อผิดพลาดในการส่งข้อมูล: " + err.message);
         completeBtn.disabled = false;
         completeBtn.textContent = "บันทึกผลการอบรม";
       }
+    }
+
+    // =========================================================================
+    // 🎨 ระบบวาดใบ e-Certificate (HTML5 Canvas - ธีม UTMB Chiang Mai)
+    // =========================================================================
+    function generateCertificate(userName, userId, certId) {
+      const canvas = document.getElementById("certCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      // พื้นหลังขาวสะอาด
+      ctx.fillStyle = "#FAFBFD";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // กรอบนอกสีกรมท่า UTMB (#091338)
+      ctx.strokeStyle = "#091338";
+      ctx.lineWidth = 28;
+      ctx.strokeRect(44, 44, canvas.width - 88, canvas.height - 88);
+
+      // กรอบในสีทอง (#D8BF6B)
+      ctx.strokeStyle = "#D8BF6B";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(74, 74, canvas.width - 148, canvas.height - 148);
+
+      // แถบหัวเรื่องด้านบน
+      ctx.fillStyle = "#091338";
+      ctx.fillRect(74, 74, canvas.width - 148, 120);
+
+      // ป้าย CHIANG MAI THAILAND • BY UTMB
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#D8BF6B";
+      ctx.font = "bold 28px 'Space Grotesk', Prompt, sans-serif";
+      ctx.fillText("CHIANG MAI THAILAND  •  BY UTMB", 120, 145);
+
+      // มุมขวาบน: รหัสอ้างอิง Certificate ID
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 24px monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(`Certificate ID: ${certId}`, canvas.width - 120, 145);
+
+      // หัวข้อหลัก
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#091338";
+      ctx.font = "bold 52px Prompt, sans-serif";
+      ctx.fillText("ใบประกาศนียบัตร (CERTIFICATE OF COMPLETION)", canvas.width / 2, 300);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "34px Prompt, sans-serif";
+      ctx.fillText("ขอมอบให้ไว้เพื่อแสดงว่า", canvas.width / 2, 395);
+
+      // ชื่อผู้เข้าอบรม
+      ctx.fillStyle = "#091338";
+      ctx.font = "bold 74px Prompt, sans-serif";
+      ctx.fillText(userName, canvas.width / 2, 510);
+
+      // เส้นขีดสีทองใต้ชื่อ
+      ctx.strokeStyle = "#D8BF6B";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(420, 535);
+      ctx.lineTo(canvas.width - 420, 535);
+      ctx.stroke();
+
+      // หน่วยงาน / รหัสอาสาสมัคร
+      ctx.fillStyle = "#64748b";
+      ctx.font = "32px Prompt, sans-serif";
+      ctx.fillText(`(${userId})`, canvas.width / 2, 585);
+
+      // ข้อความรับรอง
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "36px Prompt, sans-serif";
+      ctx.fillText("ได้ผ่านการอบรมออนไลน์หลักสูตรการปฐมพยาบาลเบื้องต้น", canvas.width / 2, 695);
+      ctx.fillText("สำหรับทีมอาสาสมัครทางการแพทย์ (Medic Volunteers)", canvas.width / 2, 755);
+
+      // วันที่ออกใบประกาศ
+      const today = new Date().toLocaleDateString("th-TH", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      ctx.fillStyle = "#091338";
+      ctx.font = "bold 30px Prompt, sans-serif";
+      ctx.fillText(`ให้ไว้ ณ วันที่ ${today}`, canvas.width / 2, 890);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "22px Prompt, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Verified Digital Training System • MEDIC UTMB Chiang Mai", 120, canvas.height - 105);
+
+      ctx.textAlign = "right";
+      ctx.fillText("Developed by Piyaporn Sondee", canvas.width - 120, canvas.height - 105);
+    }
+
+    function downloadCertificate() {
+      const canvas = document.getElementById("certCanvas");
+      const link = document.createElement("a");
+      const safeId = generatedCertId || `UTMB-${UTMB_EVENT_DATE_CODE}-001`;
+      link.download = `${safeId}_${userInfo.name}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
     }
 
     // =========================================================================

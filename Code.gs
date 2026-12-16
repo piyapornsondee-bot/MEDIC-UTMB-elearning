@@ -99,11 +99,15 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    // 3. ผู้เรียนส่งผลการอบรม (โครงสร้าง JSON เดิม)
+    // 3. ผู้เรียนส่งผลการอบรม + ออกรหัสใบประกาศ (e-Certificate)
     const sheet = ss.getSheets()[0];
     if (sheet.getLastRow() === 0) {
-      sheet.appendRow(["วัน-เวลาที่บันทึก", "ชื่อ-นามสกุล", "รหัสพนักงาน / หน่วยงาน", "ความคืบหน้า", "คะแนน", "สถานะ"]);
+      sheet.appendRow(["วัน-เวลาที่บันทึก", "ชื่อ-นามสกุล", "รหัสพนักงาน / หน่วยงาน", "ความคืบหน้า", "คะแนน", "สถานะ", "รหัสใบประกาศ"]);
     }
+
+    const sequence = sheet.getLastRow(); // แถว 1 คือหัวตาราง -> ผู้ผ่านลำดับที่ 1, 2, 3...
+    const dateCode = data.eventDateCode || "10122026";
+    const certId = "UTMB-" + dateCode + "-" + String(sequence).padStart(3, "0");
 
     sheet.appendRow([
       new Date(),
@@ -111,11 +115,12 @@ function doPost(e) {
       data.id || "",
       data.progress || "",
       data.score || "",
-      data.status || ""
+      data.status || "",
+      certId
     ]);
 
     return ContentService
-      .createTextOutput(JSON.stringify({ result: "success" }))
+      .createTextOutput(JSON.stringify({ result: "success", certId: certId, sequence: sequence }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService
@@ -213,14 +218,16 @@ function doGet(e) {
           .createTextOutput(JSON.stringify({ result: "success", records: [] }))
           .setMimeType(ContentService.MimeType.JSON);
       }
-      const rows = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
+      const numCols = Math.max(6, sheet.getLastColumn());
+      const rows = sheet.getRange(2, 1, lastRow - 1, numCols).getValues();
       const records = rows.map(r => ({
         timestamp: r[0] ? Utilities.formatDate(new Date(r[0]), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss") : "",
         name: r[1] || "",
         id: r[2] || "",
         progress: r[3] || "",
         score: r[4] || "",
-        status: r[5] || ""
+        status: r[5] || "",
+        certId: r[6] || ""
       }));
       return ContentService
         .createTextOutput(JSON.stringify({ result: "success", records: records }))
